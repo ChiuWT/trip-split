@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>旅伴極簡分帳｜國內外通用</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF8F5',
+            sage: {
+              50: '#F2F7F5',
+              100: '#E0ECE7',
+              200: '#C2D9D0',
+              500: '#3B7A6B',
+              600: '#2E6256',
+              700: '#244E44',
+            },
+            terracotta: {
+              50: '#FDF5F3',
+              100: '#FAE6E1',
+              500: '#D96B52',
+              600: '#C0563E',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #2C3333;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* 隱藏數字輸入框上下箭頭 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .tab-active {
+      background-color: #3B7A6B;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(59, 122, 107, 0.25);
+    }
+    .pill-selected {
+      background-color: #3B7A6B;
+      color: #FFFFFF;
+      border-color: #3B7A6B;
+    }
+    .pill-unselected {
+      background-color: #FFFFFF;
+      color: #4A5555;
+      border-color: #E2E8F0;
+    }
+    /* 平滑進場動畫 */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 antialiased selection:bg-sage-200 selection:text-sage-700">
+
+  <!-- 頂部導覽與旅程標題列 -->
+  <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-stone-200/80 px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 flex-1 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-sage-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <!-- 行李箱 SVG 圖示 -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 6V4a2 2 0 012-2h2a2 2 0 012 2v2m-9 0h12a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2zm3 4v6m6-6v6" />
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <input
+            type="text"
+            id="tripNameInput"
+            value="週末小旅行"
+            placeholder="輸入旅程名稱..."
+            class="w-full bg-transparent font-bold text-lg text-stone-800 focus:outline-none focus:bg-white focus:px-2 focus:rounded-lg transition-all truncate"
+            onchange="updateTripName(this.value)"
+          />
+          <div class="flex items-center gap-2 text-xs text-stone-500">
+            <span id="headerCurrencyBadge" class="inline-flex items-center gap-1 font-medium text-sage-600">
+              🇹🇼 國內台幣模式 (TWD)
+            </span>
+            <span>•</span>
+            <span id="headerMemberCount">4 人同行</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 設定按鈕 (旅伴與匯率) -->
+      <button
+        onclick="openSettingsModal()"
+        class="p-2.5 rounded-xl bg-white border border-stone-200 text-stone-600 hover:bg-stone-50 active:scale-95 transition-all shadow-xs flex items-center gap-1.5 text-sm font-medium shrink-0"
+        title="旅伴與匯率設定"
+      >
+        <svg class="w-4 h-4 text-sage-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>設定</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主內容容器 -->
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-5">
+
+    <!-- 1. 快速記帳表單卡片 -->
+    <section id="expenseFormSection" class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-stone-200/80 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="formTitle" class="font-bold text-base text-stone-800 flex items-center gap-2">
+          <span class="w-2 h-5 rounded-full bg-sage-500 inline-block"></span>
+          新增一筆花費
+        </h2>
+        <button
+          id="cancelEditBtn"
+          onclick="cancelEdit()"
+          class="hidden text-xs font-medium text-stone-500 hover:text-stone-700 bg-stone-100 px-2.5 py-1 rounded-lg"
+        >
+          取消編輯
+        </button>
+      </div>
+
+      <!-- 項目名稱與幣別切換 -->
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-stone-500 mb-1">消費項目</label>
+          <input
+            type="text"
+            id="itemDescInput"
+            placeholder="例如：晚餐燒肉、高鐵票、超商零食..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800 placeholder-stone-400 focus:outline-none focus:bg-white focus:border-sage-500 focus:ring-2 focus:ring-sage-500/15 transition-all text-base"
+          />
+        </div>
+
+        <!-- 金額與幣別輸入列 -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold text-stone-500">金額 <span class="font-normal text-stone-400">(支援算式如 150+80)</span></label>
+            <!-- 單筆幣別切換器 (僅在開啟外幣模式時顯示，方便混合記錄行前台幣支出與當地外幣支出) -->
+            <div id="entryCurrencyToggleWrapper" class="hidden flex items-center bg-stone-100 p-0.5 rounded-lg text-xs font-semibold">
+              <button
+                type="button"
+                id="btnPayForeign"
+                onclick="setEntryCurrency('FOREIGN')"
+                class="px-2.5 py-1 rounded-md transition-all bg-sage-500 text-white shadow-2xs"
+              >
+                JPY 外幣
+              </button>
+              <button
+                type="button"
+                id="btnPayTWD"
+                onclick="setEntryCurrency('TWD')"
+                class="px-2.5 py-1 rounded-md transition-all text-stone-600 hover:text-stone-900"
+              >
+                TWD 台幣
+              </button>
+            </div>
+          </div>
+
+          <div class="relative flex items-center">
+            <span id="amountPrefix" class="absolute left-3.5 font-bold text-stone-400 text-base select-none">NT$</span>
+            <input
+              type="text"
+              inputmode="decimal"
+              id="itemAmountInput"
+              placeholder="0"
+              oninput="handleAmountPreview()"
+              class="w-full pl-14 pr-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-900 font-bold text-xl placeholder-stone-300 focus:outline-none focus:bg-white focus:border-sage-500 focus:ring-2 focus:ring-sage-500/15 transition-all"
+            />
+          </div>
+
+          <!-- 即時換算與算式結果提示 -->
+          <div id="amountHelperText" class="mt-1.5 text-xs text-sage-600 font-medium min-h-[18px] flex items-center justify-between">
+            <span id="evaluatedMathHint"></span>
+            <span id="convertedTwdHint"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 誰先付錢 (單選) -->
+      <div>
+        <label class="block text-xs font-semibold text-stone-500 mb-2">誰先付錢？</label>
+        <div id="payerPillsContainer" class="flex flex-wrap gap-2">
+          <!-- 動態產生付款人按鈕 -->
+        </div>
+      </div>
+
+      <!-- 誰要分攤 (多選) -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <label class="text-xs font-semibold text-stone-500">誰要分攤？<span id="splitPerPersonHint" class="text-sage-600 font-normal ml-1"></span></label>
+          <button
+            type="button"
+            onclick="selectAllSplitters()"
+            class="text-xs font-semibold text-sage-600 hover:text-sage-700 bg-sage-50 px-2.5 py-1 rounded-lg transition-colors"
+          >
+            全員平分
+          </button>
+        </div>
+        <div id="splitterPillsContainer" class="flex flex-wrap gap-2">
+          <!-- 動態產生分攤人按鈕 -->
+        </div>
+      </div>
+
+      <!-- 送出按鈕 -->
+      <button
+        type="button"
+        id="submitExpenseBtn"
+        onclick="saveExpense()"
+        class="w-full py-3.5 px-4 rounded-xl bg-sage-500 hover:bg-sage-600 active:scale-[0.99] text-white font-bold text-base shadow-sm transition-all flex items-center justify-center gap-2"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span id="submitBtnText">記上一筆</span>
+      </button>
+    </section>
+
+    <!-- 2. 頁籤切換：帳目明細 vs 結算總覽 -->
+    <div class="bg-stone-200/70 p-1 rounded-2xl grid grid-cols-2 gap-1">
+      <button
+        id="tabExpensesBtn"
+        onclick="switchTab('expenses')"
+        class="py-2.5 px-3 rounded-xl font-bold text-sm transition-all tab-active flex items-center justify-center gap-1.5"
+      >
+        <span>帳目明細</span>
+        <span id="expenseCountBadge" class="text-xs px-1.5 py-0.5 rounded-full bg-white/20">0</span>
+      </button>
+      <button
+        id="tabSettlementBtn"
+        onclick="switchTab('settlement')"
+        class="py-2.5 px-3 rounded-xl font-bold text-sm text-stone-600 hover:text-stone-900 transition-all flex items-center justify-center gap-1.5"
+      >
+        <span>結算與貼 LINE</span>
+      </button>
+    </div>
+
+    <!-- 3A. 帳目明細清單區 -->
+    <section id="expensesListSection" class="space-y-3 animate-fade-in">
+      <!-- 總花費速覽條 -->
+      <div class="bg-sage-50 border border-sage-200/70 rounded-2xl px-4 py-3 flex items-center justify-between">
+        <div>
+          <span class="text-xs text-sage-700 font-medium block">目前累積總花費 (折合台幣)</span>
+          <span id="listTotalTwd" class="text-xl font-bold text-sage-700">NT$ 0</span>
+        </div>
+        <div id="listTotalForeignWrapper" class="text-right hidden">
+          <span class="text-xs text-stone-500 block">外幣總計</span>
+          <span id="listTotalForeign" class="text-sm font-bold text-stone-700">0 JPY</span>
+        </div>
+      </div>
+
+      <!-- 一鍵複製消費明細清單按鈕 (有帳目時顯示) -->
+      <div id="copyExpensesListWrapper" class="hidden">
+        <button
+          type="button"
+          onclick="copyExpensesListOnly()"
+          class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-sage-50 active:scale-[0.99] text-sage-700 border border-sage-300/90 font-bold text-sm shadow-2xs transition-all flex items-center justify-center gap-2"
+        >
+          <svg class="w-4 h-4 text-sage-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          </svg>
+          <span>一鍵複製消費明細清單 (貼到 LINE)</span>
+        </button>
+      </div>
+
+      <!-- 明細卡片容器 -->
+      <div id="expenseItemsContainer" class="space-y-2.5">
+        <!-- 動態產生明細卡片 -->
+      </div>
+
+      <!-- 空狀態提示 -->
+      <div id="emptyStateBox" class="bg-white rounded-2xl p-8 text-center border border-dashed border-stone-300 space-y-2">
+        <div class="w-12 h-12 rounded-full bg-stone-100 text-stone-400 mx-auto flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+        </div>
+        <p class="font-semibold text-stone-600 text-sm">還沒有任何花費紀錄</p>
+        <p class="text-xs text-stone-400">在上方輸入第一筆支出，系統會自動幫大家算好帳！</p>
+      </div>
+
+      <!-- 清空所有資料按鈕 -->
+      <div id="clearAllWrapper" class="pt-3 text-center hidden">
+        <button
+          onclick="confirmClearAll()"
+          class="text-xs text-stone-400 hover:text-terracotta-600 underline underline-offset-4 py-2 px-4 transition-colors"
+        >
+          清空所有紀錄（開始新旅程）
+        </button>
+      </div>
+    </section>
+
+    <!-- 3B. 結算與 LINE 分享區 -->
+    <section id="settlementSection" class="hidden space-y-4 animate-fade-in">
+      <!-- 最少轉帳次數建議卡片 -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-stone-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-base text-stone-800 flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-terracotta-500 inline-block"></span>
+            最終轉帳建議 (台幣結算)
+          </h3>
+          <span class="text-xs bg-stone-100 text-stone-500 px-2 py-0.5 rounded-md font-medium">已簡化轉帳次數</span>
+        </div>
+
+        <div id="transferInstructionsContainer" class="space-y-2.5">
+          <!-- 動態產生轉帳指令 -->
+        </div>
+
+        <!-- 一鍵複製貼 LINE 按鈕 -->
+        <button
+          onclick="copyLineSummary()"
+          class="w-full mt-2 py-3.5 px-4 rounded-xl bg-[#06C755] hover:bg-[#05b34c] active:scale-[0.99] text-white font-bold text-base shadow-sm transition-all flex items-center justify-center gap-2"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+          </svg>
+          <span>一鍵複製結算明細 (貼到 LINE)</span>
+        </button>
+      </div>
+
+      <!-- 個人收支明細表 -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-stone-200/80 space-y-3">
+        <h3 class="font-bold text-base text-stone-800 flex items-center gap-2">
+          <span class="w-2 h-5 rounded-full bg-sage-500 inline-block"></span>
+          各成員收支統計 (TWD)
+        </h3>
+        <div id="memberBalancesContainer" class="divide-y divide-stone-100">
+          <!-- 動態產生各成員先付、應付與淨額 -->
+        </div>
+      </div>
+
+      <!-- LINE 複製文字預覽框 -->
+      <div class="bg-stone-100/80 rounded-2xl p-4 border border-stone-200/80 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-stone-500">LINE 訊息文字預覽</span>
+          <button onclick="copyLineSummary()" class="text-xs font-semibold text-sage-600 hover:underline">複製內容</button>
+        </div>
+        <pre id="linePreviewText" class="text-xs text-stone-600 whitespace-pre-wrap font-sans leading-relaxed bg-white p-3 rounded-xl border border-stone-200/60 max-h-60 overflow-y-auto"></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 設定視窗 Modal (旅伴名單 & 外幣匯率設定) -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-stone-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto animate-fade-in">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <h3 class="font-bold text-lg text-stone-800">旅程設定</h3>
+        <button onclick="closeSettingsModal()" class="p-2 rounded-full hover:bg-stone-100 text-stone-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 旅遊地區與幣別設定 -->
+      <div class="space-y-3">
+        <label class="block text-sm font-bold text-stone-700">1. 旅遊幣別與匯率設定</label>
+        <div class="grid grid-cols-2 gap-2 p-1 bg-stone-100 rounded-xl">
+          <button
+            type="button"
+            id="modeDomesticBtn"
+            onclick="setCurrencyMode(false)"
+            class="py-2 px-3 rounded-lg text-sm font-bold transition-all bg-white text-sage-700 shadow-2xs"
+          >
+            🇹🇼 國內旅遊 (純台幣)
+          </button>
+          <button
+            type="button"
+            id="modeForeignBtn"
+            onclick="setCurrencyMode(true)"
+            class="py-2 px-3 rounded-lg text-sm font-bold transition-all text-stone-600"
+          >
+            ✈️ 國外旅遊 (外幣換算)
+          </button>
+        </div>
+
+        <!-- 外幣設定面板 -->
+        <div id="foreignSettingsPanel" class="hidden bg-sage-50/70 border border-sage-200/80 rounded-2xl p-3.5 space-y-3">
+          <div>
+            <span class="text-xs font-semibold text-stone-500 block mb-1.5">快速帶入常用外幣：</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="applyCurrencyPreset('JPY', 0.215)" class="px-2.5 py-1 text-xs font-bold bg-white border border-stone-200 rounded-lg hover:border-sage-500">🇯🇵 日幣 JPY</button>
+              <button type="button" onclick="applyCurrencyPreset('KRW', 0.0235)" class="px-2.5 py-1 text-xs font-bold bg-white border border-stone-200 rounded-lg hover:border-sage-500">🇰🇷 韓元 KRW</button>
+              <button type="button" onclick="applyCurrencyPreset('THB', 0.95)" class="px-2.5 py-1 text-xs font-bold bg-white border border-stone-200 rounded-lg hover:border-sage-500">🇹🇭 泰銖 THB</button>
+              <button type="button" onclick="applyCurrencyPreset('USD', 32.5)" class="px-2.5 py-1 text-xs font-bold bg-white border border-stone-200 rounded-lg hover:border-sage-500">🇺🇸 美金 USD</button>
+              <button type="button" onclick="applyCurrencyPreset('EUR', 35.0)" class="px-2.5 py-1 text-xs font-bold bg-white border border-stone-200 rounded-lg hover:border-sage-500">🇪🇺 歐元 EUR</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">外幣代號</label>
+              <input
+                type="text"
+                id="foreignCodeInput"
+                value="JPY"
+                maxlength="5"
+                placeholder="如 JPY"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 font-bold text-stone-800 uppercase focus:outline-none focus:border-sage-500"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">對台幣匯率 (1 外幣 = ? 台幣)</label>
+              <input
+                type="number"
+                step="0.0001"
+                id="exchangeRateInput"
+                value="0.215"
+                placeholder="0.215"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 font-bold text-stone-800 focus:outline-none focus:border-sage-500"
+              />
+            </div>
+          </div>
+          <p class="text-[11px] text-sage-700 leading-relaxed">
+            💡 提示：開啟外幣模式後，記帳時仍可針對單筆項目切換「外幣」或「台幣」（適合行前先用台幣刷機票住宿、當地用外幣付餐費）。
+          </p>
+        </div>
+      </div>
+
+      <!-- 旅伴成員編輯 -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-bold text-stone-700">2. 旅伴名單 (最多 8 人)</label>
+          <button
+            type="button"
+            onclick="addMemberSlot()"
+            class="text-xs font-bold text-sage-600 bg-sage-50 hover:bg-sage-100 px-2.5 py-1 rounded-lg transition-colors"
+          >
+            + 新增旅伴
+          </button>
+        </div>
+        <div id="memberEditList" class="space-y-2">
+          <!-- 動態產生旅伴輸入框 -->
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onclick="saveSettings()"
+        class="w-full py-3 rounded-xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-base shadow-sm transition-all"
+      >
+        完成並套用設定
+      </button>
+
+      <!-- 3. 資料管理與重置區 -->
+      <div class="pt-3 border-t border-stone-200/80 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-bold text-stone-700">3. 資料管理與重置</label>
+          <span class="text-[11px] text-stone-400">清理手機本地快取</span>
+        </div>
+        <div class="grid grid-cols-1 gap-2">
+          <button
+            type="button"
+            onclick="confirmClearExpensesFromSettings()"
+            class="w-full py-2.5 px-3.5 rounded-xl bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-semibold text-xs transition-all flex items-center justify-center gap-1.5"
+          >
+            <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span>清空所有帳目明細（保留旅伴名單）</span>
+          </button>
+          <button
+            type="button"
+            onclick="confirmFullReset()"
+            class="w-full py-2.5 px-3.5 rounded-xl bg-terracotta-50 hover:bg-terracotta-100 text-terracotta-600 border border-terracotta-200/70 font-semibold text-xs transition-all flex items-center justify-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>完全重置所有資料（恢復出廠預設）</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自訂確認對話框 Modal (取代原生 confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl p-5 shadow-xl space-y-4 animate-fade-in">
+      <h4 id="confirmTitle" class="font-bold text-base text-stone-800">確定要清空資料嗎？</h4>
+      <p id="confirmMessage" class="text-xs text-stone-500 leading-relaxed">這將會刪除目前所有的花費明細，但會保留你的旅伴名單設定。</p>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-sm">取消</button>
+        <button id="confirmActionBtn" class="py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-semibold text-sm">確定清空</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知提示 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+    <div id="toastMessage" class="bg-stone-800 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+      <span>已複製到剪貼簿！</span>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 狀態管理與預設資料 (State Management)
+    // ==========================================
+    const STORAGE_KEY = 'travel_splitter_v1_data';
+
+    let appState = {
+      tripName: '週末小旅行',
+      isForeign: false,
+      foreignCode: 'JPY',
+      exchangeRate: 0.215,
+      members: [
+        { id: 'm1', name: '成員A' },
+        { id: 'm2', name: '成員B' },
+        { id: 'm3', name: '成員C' },
+        { id: 'm4', name: '成員D' }
+      ],
+      expenses: []
+    };
+
+    // 表單暫存狀態
+    let formState = {
+      editingId: null,
+      entryCurrency: 'TWD', // 'FOREIGN' 或 'TWD'
+      payerId: 'm1',
+      splitterIds: ['m1', 'm2', 'm3', 'm4']
+    };
+
+    // 初始化載入
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      syncFormDefaults();
+      renderAll();
+    });
+
+    function loadFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.error('讀取本地儲存資料失敗:', e);
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('儲存資料失敗:', e);
+      }
+    }
+
+    function syncFormDefaults() {
+      if (!appState.members.some(m => m.id === formState.payerId)) {
+        formState.payerId = appState.members[0]?.id || '';
+      }
+      formState.splitterIds = appState.members.map(m => m.id);
+      formState.entryCurrency = appState.isForeign ? 'FOREIGN' : 'TWD';
+    }
+
+    // ==========================================
+    // 2. 算式計算與金額格式化工具
+    // ==========================================
+    // 安全計算簡單加減乘除算式 (例如 "150+80*2")
+    function evaluateMathExpression(rawStr) {
+      if (!rawStr) return NaN;
+      // 僅允許數字、小數點、加減乘除與括號
+      const sanitized = String(rawStr).replace(/,/g, '').replace(/\s+/g, '');
+      if (!/^[0-9+\-*/().]+$/.test(sanitized)) {
+        return NaN;
+      }
+      try {
+        // 避免結尾是運算符號時報錯
+        const trimmed = sanitized.replace(/[+\-*/.]+$/, '');
+        if (!trimmed) return NaN;
+        const result = Function('"use strict";return (' + trimmed + ')')();
+        return typeof result === 'number' && isFinite(result) && result >= 0 ? result : NaN;
+      } catch {
+        return NaN;
+      }
+    }
+
+    function formatNumber(num, decimals = 0) {
+      return Number(num).toLocaleString('zh-TW', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    // ==========================================
+    // 3. 介面渲染邏輯 (UI Rendering)
+    // ==========================================
+    function renderAll() {
+      renderHeader();
+      renderExpenseForm();
+      renderExpensesList();
+      renderSettlement();
+    }
+
+    function renderHeader() {
+      document.getElementById('tripNameInput').value = appState.tripName;
+      const badge = document.getElementById('headerCurrencyBadge');
+      if (appState.isForeign) {
+        badge.innerHTML = `✈️ 外幣模式 (${appState.foreignCode} × ${appState.exchangeRate})`;
+      } else {
+        badge.innerHTML = `🇹🇼 國內台幣模式 (TWD)`;
+      }
+      document.getElementById('headerMemberCount').textContent = `${appState.members.length} 人同行`;
+    }
+
+    function renderExpenseForm() {
+      const currencyToggle = document.getElementById('entryCurrencyToggleWrapper');
+      const btnForeign = document.getElementById('btnPayForeign');
+      const btnTWD = document.getElementById('btnPayTWD');
+      const prefix = document.getElementById('amountPrefix');
+
+      if (appState.isForeign) {
+        currencyToggle.classList.remove('hidden');
+        btnForeign.textContent = `${appState.foreignCode} 外幣`;
+        if (formState.entryCurrency === 'FOREIGN') {
+          btnForeign.className = 'px-2.5 py-1 rounded-md transition-all bg-sage-500 text-white shadow-2xs';
+          btnTWD.className = 'px-2.5 py-1 rounded-md transition-all text-stone-600 hover:text-stone-900';
+          prefix.textContent = appState.foreignCode;
+        } else {
+          btnTWD.className = 'px-2.5 py-1 rounded-md transition-all bg-sage-500 text-white shadow-2xs';
+          btnForeign.className = 'px-2.5 py-1 rounded-md transition-all text-stone-600 hover:text-stone-900';
+          prefix.textContent = 'NT$';
+        }
+      } else {
+        currencyToggle.classList.add('hidden');
+        formState.entryCurrency = 'TWD';
+        prefix.textContent = 'NT$';
+      }
+
+      // 渲染「誰先付錢」按鈕
+      const payerContainer = document.getElementById('payerPillsContainer');
+      payerContainer.innerHTML = appState.members.map(m => {
+        const isSelected = formState.payerId === m.id;
+        return `
+          <button
+            type="button"
+            onclick="selectPayer('${m.id}')"
+            class="px-3.5 py-2 rounded-xl text-sm font-semibold border transition-all active:scale-95 ${isSelected ? 'pill-selected shadow-xs' : 'pill-unselected hover:border-stone-300'}"
+          >
+            ${escapeHtml(m.name)}
+          </button>
+        `;
+      }).join('');
+
+      // 渲染「誰要分攤」按鈕
+      const splitterContainer = document.getElementById('splitterPillsContainer');
+      splitterContainer.innerHTML = appState.members.map(m => {
+        const isSelected = formState.splitterIds.includes(m.id);
+        return `
+          <button
+            type="button"
+            onclick="toggleSplitter('${m.id}')"
+            class="px-3.5 py-2 rounded-xl text-sm font-semibold border transition-all active:scale-95 flex items-center gap-1.5 ${isSelected ? 'pill-selected shadow-xs' : 'pill-unselected hover:border-stone-300 opacity-75'}"
+          >
+            <span>${isSelected ? '✓' : '+'}</span>
+            <span>${escapeHtml(m.name)}</span>
+          </button>
+        `;
+      }).join('');
+
+      handleAmountPreview();
+    }
+
+    function handleAmountPreview() {
+      const rawVal = document.getElementById('itemAmountInput').value;
+      const evaluated = evaluateMathExpression(rawVal);
+      const mathHint = document.getElementById('evaluatedMathHint');
+      const twdHint = document.getElementById('convertedTwdHint');
+      const perPersonHint = document.getElementById('splitPerPersonHint');
+
+      // 如果有輸入算式符號，顯示算出的結果
+      if (/[+\-*/]/.test(rawVal) && !isNaN(evaluated)) {
+        mathHint.textContent = `= ${formatNumber(evaluated, appState.isForeign && formState.entryCurrency === 'FOREIGN' ? 2 : 0)}`;
+      } else {
+        mathHint.textContent = '';
+      }
+
+      // 計算折合台幣金額
+      let twdTotal = 0;
+      if (!isNaN(evaluated) && evaluated > 0) {
+        if (appState.isForeign && formState.entryCurrency === 'FOREIGN') {
+          twdTotal = Math.round(evaluated * appState.exchangeRate);
+          twdHint.textContent = `約折合台幣 NT$ ${formatNumber(twdTotal)}`;
+        } else {
+          twdTotal = Math.round(evaluated);
+          twdHint.textContent = '';
+        }
+      } else {
+        twdHint.textContent = '';
+      }
+
+      // 顯示每人平均分攤金額提示
+      const count = formState.splitterIds.length;
+      if (twdTotal > 0 && count > 0) {
+        const perPerson = Math.round(twdTotal / count);
+        perPersonHint.textContent = `(${count}人平分，每人約 NT$ ${formatNumber(perPerson)})`;
+      } else {
+        perPersonHint.textContent = '';
+      }
+    }
+
+    // ==========================================
+    // 4. 表單互動事件
+    // ==========================================
+    function setEntryCurrency(curr) {
+      formState.entryCurrency = curr;
+      renderExpenseForm();
+    }
+
+    function selectPayer(memberId) {
+      formState.payerId = memberId;
+      renderExpenseForm();
+    }
+
+    function toggleSplitter(memberId) {
+      const idx = formState.splitterIds.indexOf(memberId);
+      if (idx > -1) {
+        // 至少保留一人分攤
+        if (formState.splitterIds.length > 1) {
+          formState.splitterIds.splice(idx, 1);
+        } else {
+          showToast('至少需要 1 人分攤這筆費用');
+        }
+      } else {
+        formState.splitterIds.push(memberId);
+      }
+      renderExpenseForm();
+    }
+
+    function selectAllSplitters() {
+      formState.splitterIds = appState.members.map(m => m.id);
+      renderExpenseForm();
+    }
+
+    function saveExpense() {
+      const descInput = document.getElementById('itemDescInput');
+      const amountInput = document.getElementById('itemAmountInput');
+
+      const desc = descInput.value.trim() || '未命名消費';
+      const rawAmount = evaluateMathExpression(amountInput.value);
+
+      if (isNaN(rawAmount) || rawAmount <= 0) {
+        showToast('請輸入有效的消費金額');
+        amountInput.focus();
+        return;
+      }
+
+      if (formState.splitterIds.length === 0) {
+        showToast('請選擇至少一位分攤成員');
+        return;
+      }
+
+      const isForeignEntry = appState.isForeign && formState.entryCurrency === 'FOREIGN';
+      const twdAmount = isForeignEntry
+        ? Math.round(rawAmount * appState.exchangeRate)
+        : Math.round(rawAmount);
+
+      const expenseRecord = {
+        id: formState.editingId || 'exp_' + Date.now(),
+        desc,
+        originalAmount: Number(rawAmount.toFixed(2)),
+        currency: isForeignEntry ? appState.foreignCode : 'TWD',
+        exchangeRate: isForeignEntry ? appState.exchangeRate : 1,
+        twdAmount,
+        payerId: formState.payerId,
+        splitterIds: [...formState.splitterIds],
+        createdAt: Date.now()
+      };
+
+      if (formState.editingId) {
+        const idx = appState.expenses.findIndex(e => e.id === formState.editingId);
+        if (idx > -1) {
+          appState.expenses[idx] = expenseRecord;
+        }
+        showToast('已更新帳目明細');
+        cancelEdit(false);
+      } else {
+        appState.expenses.unshift(expenseRecord);
+        showToast('已新增一筆花費');
+      }
+
+      // 重置輸入欄位
+      descInput.value = '';
+      amountInput.value = '';
+      formState.splitterIds = appState.members.map(m => m.id);
+
+      saveToStorage();
+      renderAll();
+    }
+
+    function editExpense(id) {
+      const exp = appState.expenses.find(e => e.id === id);
+      if (!exp) return;
+
+      formState.editingId = exp.id;
+      formState.payerId = exp.payerId;
+      formState.splitterIds = [...exp.splitterIds];
+      formState.entryCurrency = (appState.isForeign && exp.currency !== 'TWD') ? 'FOREIGN' : 'TWD';
+
+      document.getElementById('itemDescInput').value = exp.desc;
+      document.getElementById('itemAmountInput').value = exp.originalAmount;
+
+      document.getElementById('formTitle').innerHTML = `<span class="w-2 h-5 rounded-full bg-terracotta-500 inline-block"></span>編輯花費明細`;
+      document.getElementById('submitBtnText').textContent = '儲存修改';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+      renderExpenseForm();
+      document.getElementById('expenseFormSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cancelEdit(clearInputs = true) {
+      formState.editingId = null;
+      document.getElementById('formTitle').innerHTML = `<span class="w-2 h-5 rounded-full bg-sage-500 inline-block"></span>新增一筆花費`;
+      document.getElementById('submitBtnText').textContent = '記上一筆';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      if (clearInputs) {
+        document.getElementById('itemDescInput').value = '';
+        document.getElementById('itemAmountInput').value = '';
+        formState.splitterIds = appState.members.map(m => m.id);
+        renderExpenseForm();
+      }
+    }
+
+    function deleteExpense(id) {
+      appState.expenses = appState.expenses.filter(e => e.id !== id);
+      if (formState.editingId === id) {
+        cancelEdit();
+      }
+      saveToStorage();
+      renderAll();
+      showToast('已刪除該筆明細');
+    }
+
+    // ==========================================
+    // 5. 渲染帳目明細清單
+    // ==========================================
+    function getMemberName(id) {
+      const found = appState.members.find(m => m.id === id);
+      return found ? found.name : '未知成員';
+    }
+
+    function renderExpensesList() {
+      const container = document.getElementById('expenseItemsContainer');
+      const emptyBox = document.getElementById('emptyStateBox');
+      const clearWrapper = document.getElementById('clearAllWrapper');
+      const copyListWrapper = document.getElementById('copyExpensesListWrapper');
+      const countBadge = document.getElementById('expenseCountBadge');
+
+      countBadge.textContent = appState.expenses.length;
+
+      // 計算總花費
+      const totalTwd = appState.expenses.reduce((sum, e) => sum + e.twdAmount, 0);
+      document.getElementById('listTotalTwd').textContent = `NT$ ${formatNumber(totalTwd)}`;
+
+      const foreignWrapper = document.getElementById('listTotalForeignWrapper');
+      if (appState.isForeign) {
+        const totalForeign = appState.expenses
+          .filter(e => e.currency !== 'TWD')
+          .reduce((sum, e) => sum + e.originalAmount, 0);
+        if (totalForeign > 0) {
+          foreignWrapper.classList.remove('hidden');
+          document.getElementById('listTotalForeign').textContent = `${formatNumber(totalForeign, 1)} ${appState.foreignCode}`;
+        } else {
+          foreignWrapper.classList.add('hidden');
+        }
+      } else {
+        foreignWrapper.classList.add('hidden');
+      }
+
+      if (appState.expenses.length === 0) {
+        container.innerHTML = '';
+        emptyBox.classList.remove('hidden');
+        clearWrapper.classList.add('hidden');
+        copyListWrapper.classList.add('hidden');
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      clearWrapper.classList.remove('hidden');
+      copyListWrapper.classList.remove('hidden');
+
+      container.innerHTML = appState.expenses.map(exp => {
+        const payerName = getMemberName(exp.payerId);
+        const isAll = exp.splitterIds.length === appState.members.length &&
+                      appState.members.every(m => exp.splitterIds.includes(m.id));
+        const splitText = isAll
+          ? `全員平分 (${exp.splitterIds.length}人)`
+          : exp.splitterIds.map(id => getMemberName(id)).join('、');
+
+        const isForeignItem = exp.currency !== 'TWD';
+        const amountDisplay = isForeignItem
+          ? `<div class="text-right">
+               <div class="font-bold text-stone-800 text-base">${formatNumber(exp.originalAmount, 1)} <span class="text-xs font-semibold text-stone-500">${exp.currency}</span></div>
+               <div class="text-xs font-semibold text-sage-600">≈ NT$ ${formatNumber(exp.twdAmount)}</div>
+             </div>`
+          : `<div class="text-right">
+               <div class="font-bold text-stone-800 text-base">NT$ ${formatNumber(exp.twdAmount)}</div>
+             </div>`;
+
+        return `
+          <div class="bg-white rounded-2xl p-3.5 shadow-2xs border border-stone-200/80 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-stone-800 text-base truncate">${escapeHtml(exp.desc)}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-xs text-stone-500">
+                <span class="bg-sage-50 text-sage-700 font-semibold px-2 py-0.5 rounded-md">${escapeHtml(payerName)} 先付</span>
+                <span>•</span>
+                <span class="truncate">${escapeHtml(splitText)}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              ${amountDisplay}
+              <div class="flex flex-col gap-1 pl-1 border-l border-stone-100">
+                <button
+                  onclick="editExpense('${exp.id}')"
+                  class="p-1.5 text-stone-400 hover:text-sage-600 hover:bg-sage-50 rounded-lg transition-colors"
+                  title="編輯"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  </svg>
+                </button>
+                <button
+                  onclick="deleteExpense('${exp.id}')"
+                  class="p-1.5 text-stone-400 hover:text-terracotta-600 hover:bg-terracotta-50 rounded-lg transition-colors"
+                  title="刪除"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 6. 結算演算法與 LINE 報表產生
+    // ==========================================
+    function calculateSettlement() {
+      // 初始化每位成員的統計
+      const stats = {};
+      appState.members.forEach(m => {
+        stats[m.id] = {
+          id: m.id,
+          name: m.name,
+          paid: 0,
+          share: 0,
+          net: 0
+        };
+      });
+
+      // 累計每筆帳目的付款與分攤 (統一以折合台幣計算，確保跨幣別精準結算)
+      appState.expenses.forEach(exp => {
+        if (stats[exp.payerId]) {
+          stats[exp.payerId].paid += exp.twdAmount;
+        }
+        const validSplitters = exp.splitterIds.filter(id => stats[id]);
+        if (validSplitters.length > 0) {
+          const shareEach = exp.twdAmount / validSplitters.length;
+          validSplitters.forEach(id => {
+            stats[id].share += shareEach;
+          });
+        }
+      });
+
+      // 計算淨額 (四捨五入至整數台幣)
+      const memberList = Object.values(stats).map(s => {
+        s.paid = Math.round(s.paid);
+        s.share = Math.round(s.share);
+        s.net = s.paid - s.share; // 正數：應收回；負數：應付給別人
+        return s;
+      });
+
+      // 貪婪演算法：配對最大債權人與最大債務人，得出最少轉帳路徑
+      const debtors = memberList
+        .filter(m => m.net < -1)
+        .map(m => ({ ...m, amount: Math.abs(m.net) }))
+        .sort((a, b) => b.amount - a.amount);
+
+      const creditors = memberList
+        .filter(m => m.net > 1)
+        .map(m => ({ ...m, amount: m.net }))
+        .sort((a, b) => b.amount - a.amount);
+
+      const transfers = [];
+      let i = 0, j = 0;
+
+      while (i < debtors.length && j < creditors.length) {
+        const debtor = debtors[i];
+        const creditor = creditors[j];
+        const transferAmount = Math.min(debtor.amount, creditor.amount);
+
+        if (transferAmount > 0) {
+          transfers.push({
+            fromName: debtor.name,
+            toName: creditor.name,
+            amount: Math.round(transferAmount)
+          });
+        }
+
+        debtor.amount -= transferAmount;
+        creditor.amount -= transferAmount;
+
+        if (debtor.amount <= 1) i++;
+        if (creditor.amount <= 1) j++;
+      }
+
+      return { memberList, transfers };
+    }
+
+    function renderSettlement() {
+      const { memberList, transfers } = calculateSettlement();
+      const transfersContainer = document.getElementById('transferInstructionsContainer');
+      const balancesContainer = document.getElementById('memberBalancesContainer');
+
+      // 1. 渲染轉帳建議
+      if (appState.expenses.length === 0) {
+        transfersContainer.innerHTML = `<p class="text-sm text-stone-400 py-4 text-center">尚無花費紀錄，新增帳目後將自動產生轉帳建議。</p>`;
+      } else if (transfers.length === 0) {
+        transfersContainer.innerHTML = `
+          <div class="bg-sage-50 text-sage-700 p-4 rounded-xl text-center font-bold text-sm">
+            🎉 大家的帳目已經完全打平，無需互相轉帳！
+          </div>
+        `;
+      } else {
+        transfersContainer.innerHTML = transfers.map(t => `
+          <div class="flex items-center justify-between bg-cream border border-stone-200/80 rounded-xl px-4 py-3">
+            <div class="flex items-center gap-2 font-bold text-stone-800 text-sm sm:text-base">
+              <span class="text-terracotta-600">${escapeHtml(t.fromName)}</span>
+              <span class="text-stone-400 text-xs">➔ 轉帳給</span>
+              <span class="text-sage-700">${escapeHtml(t.toName)}</span>
+            </div>
+            <div class="font-bold text-base sm:text-lg text-stone-900">
+              NT$ ${formatNumber(t.amount)}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 2. 渲染個人收支明細
+      balancesContainer.innerHTML = memberList.map(m => {
+        let netBadge = `<span class="text-xs font-bold text-stone-400 bg-stone-100 px-2.5 py-1 rounded-lg">已打平</span>`;
+        if (m.net > 1) {
+          netBadge = `<span class="text-xs font-bold text-sage-700 bg-sage-100 px-2.5 py-1 rounded-lg">應收回 +$${formatNumber(m.net)}</span>`;
+        } else if (m.net < -1) {
+          netBadge = `<span class="text-xs font-bold text-terracotta-600 bg-terracotta-100 px-2.5 py-1 rounded-lg">需補付 -$${formatNumber(Math.abs(m.net))}</span>`;
+        }
+
+        return `
+          <div class="py-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-stone-800 text-sm">${escapeHtml(m.name)}</div>
+              <div class="text-xs text-stone-500 mt-0.5">
+                先墊 $${formatNumber(m.paid)} ｜ 應分攤 $${formatNumber(m.share)}
+              </div>
+            </div>
+            <div>${netBadge}</div>
+          </div>
+        `;
+      }).join('');
+
+      // 3. 產生 LINE 分享文字預覽
+      document.getElementById('linePreviewText').textContent = generateLineMessage(memberList, transfers);
+    }
+
+    function generateLineMessage(memberList, transfers) {
+      const totalTwd = appState.expenses.reduce((sum, e) => sum + e.twdAmount, 0);
+      let lines = [];
+      lines.push(`🧾 【${appState.tripName}】旅遊分帳結算`);
+      lines.push(`💰 總花費：NT$ ${formatNumber(totalTwd)}`);
+      if (appState.isForeign) {
+        lines.push(`💱 參考匯率：1 ${appState.foreignCode} = ${appState.exchangeRate} TWD`);
+      }
+      lines.push(`────────────────`);
+
+      lines.push(`💸 【最終轉帳建議】`);
+      if (transfers.length === 0) {
+        lines.push(`✨ 帳目已全數打平，無需轉帳！`);
+      } else {
+        transfers.forEach(t => {
+          lines.push(`▸ ${t.fromName} ➔ 給 ${t.toName}：NT$ ${formatNumber(t.amount)}`);
+        });
+      }
+
+      lines.push(`\n📊 【個人收支統計】`);
+      memberList.forEach(m => {
+        const status = m.net > 1
+          ? `應收回 +${formatNumber(m.net)}`
+          : m.net < -1
+            ? `需補付 -${formatNumber(Math.abs(m.net))}`
+            : `已打平`;
+        lines.push(`• ${m.name}：先付 $${formatNumber(m.paid)} / 應付 $${formatNumber(m.share)} (${status})`);
+      });
+
+      if (appState.expenses.length > 0) {
+        lines.push(`\n📝 【花費明細 (${appState.expenses.length}筆)】`);
+        // 依照時間正序排列明細方便閱讀
+        [...appState.expenses].reverse().forEach((exp, idx) => {
+          const payer = getMemberName(exp.payerId);
+          const isAll = exp.splitterIds.length === appState.members.length;
+          const splitNote = isAll ? '全員' : exp.splitterIds.map(id => getMemberName(id)).join(',');
+          const priceStr = exp.currency !== 'TWD'
+            ? `${formatNumber(exp.originalAmount, 1)} ${exp.currency} (約NT$${formatNumber(exp.twdAmount)})`
+            : `NT$${formatNumber(exp.twdAmount)}`;
+          lines.push(`${idx + 1}. ${exp.desc}：${priceStr} [${payer}付 / ${splitNote}分]`);
+        });
+      }
+
+      return lines.join('\n');
+    }
+
+    function copyLineSummary() {
+      const text = document.getElementById('linePreviewText').textContent;
+      copyTextToClipboard(text, '✅ 已複製結算明細，可直接貼上 LINE！');
+    }
+
+    // 僅複製「消費明細清單」（不含轉帳建議，方便旅伴對帳）
+    function copyExpensesListOnly() {
+      if (appState.expenses.length === 0) {
+        showToast('目前沒有可複製的消費明細');
+        return;
+      }
+
+      const totalTwd = appState.expenses.reduce((sum, e) => sum + e.twdAmount, 0);
+      const todayStr = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' });
+      let lines = [];
+      lines.push(`📝 【${appState.tripName}】消費明細清單`);
+      lines.push(`📅 匯出日期：${todayStr}（共 ${appState.expenses.length} 筆）`);
+      if (appState.isForeign) {
+        lines.push(`💱 參考匯率：1 ${appState.foreignCode} = ${appState.exchangeRate} TWD`);
+      }
+      lines.push(`────────────────`);
+
+      // 依照記帳時間正序排列，方便按順序核對收據
+      [...appState.expenses].reverse().forEach((exp, idx) => {
+        const payer = getMemberName(exp.payerId);
+        const isAll = exp.splitterIds.length === appState.members.length &&
+                      appState.members.every(m => exp.splitterIds.includes(m.id));
+        const splitNote = isAll
+          ? `全員平分(${exp.splitterIds.length}人)`
+          : exp.splitterIds.map(id => getMemberName(id)).join('、');
+
+        if (exp.currency !== 'TWD') {
+          lines.push(`${idx + 1}. ${exp.desc}`);
+          lines.push(`   金額：${formatNumber(exp.originalAmount, 1)} ${exp.currency}（匯率 ${exp.exchangeRate} ≈ NT$ ${formatNumber(exp.twdAmount)}）`);
+        } else {
+          lines.push(`${idx + 1}. ${exp.desc}：NT$ ${formatNumber(exp.twdAmount)}`);
+        }
+        lines.push(`   付款：${payer} 先付 ｜ 分攤：${splitNote}`);
+      });
+
+      lines.push(`────────────────`);
+      if (appState.isForeign) {
+        const totalForeign = appState.expenses
+          .filter(e => e.currency !== 'TWD')
+          .reduce((sum, e) => sum + e.originalAmount, 0);
+        if (totalForeign > 0) {
+          lines.push(`💵 外幣支出總計：${formatNumber(totalForeign, 1)} ${appState.foreignCode}`);
+        }
+      }
+      lines.push(`💰 累積總花費：NT$ ${formatNumber(totalTwd)}`);
+
+      copyTextToClipboard(lines.join('\n'), '✅ 已複製完整消費明細清單，可直接貼上 LINE！');
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      // 使用相容性最高的 textarea + execCommand('copy') 確保在手機與 iFrame 環境都能順利複製
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('複製失敗，請手動選取文字複製');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // ==========================================
+    // 7. 頁籤與設定視窗控制
+    // ==========================================
+    function switchTab(tab) {
+      const expBtn = document.getElementById('tabExpensesBtn');
+      const setBtn = document.getElementById('tabSettlementBtn');
+      const expSec = document.getElementById('expensesListSection');
+      const setSec = document.getElementById('settlementSection');
+
+      if (tab === 'expenses') {
+        expBtn.classList.add('tab-active');
+        expBtn.classList.remove('text-stone-600');
+        setBtn.classList.remove('tab-active');
+        setBtn.classList.add('text-stone-600');
+        expSec.classList.remove('hidden');
+        setSec.classList.add('hidden');
+      } else {
+        setBtn.classList.add('tab-active');
+        setBtn.classList.remove('text-stone-600');
+        expBtn.classList.remove('tab-active');
+        expBtn.classList.add('text-stone-600');
+        setSec.classList.remove('hidden');
+        expSec.classList.add('hidden');
+        renderSettlement();
+      }
+    }
+
+    function updateTripName(val) {
+      appState.tripName = val.trim() || '週末小旅行';
+      saveToStorage();
+      renderSettlement();
+    }
+
+    // 設定 Modal 暫存名單
+    let tempMembers = [];
+    let tempIsForeign = false;
+
+    function openSettingsModal() {
+      tempMembers = appState.members.map(m => ({ ...m }));
+      tempIsForeign = appState.isForeign;
+
+      document.getElementById('foreignCodeInput').value = appState.foreignCode;
+      document.getElementById('exchangeRateInput').value = appState.exchangeRate;
+
+      setCurrencyMode(tempIsForeign);
+      renderMemberEditList();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function setCurrencyMode(isForeign) {
+      tempIsForeign = isForeign;
+      const domBtn = document.getElementById('modeDomesticBtn');
+      const forBtn = document.getElementById('modeForeignBtn');
+      const panel = document.getElementById('foreignSettingsPanel');
+
+      if (isForeign) {
+        forBtn.className = 'py-2 px-3 rounded-lg text-sm font-bold transition-all bg-white text-sage-700 shadow-2xs';
+        domBtn.className = 'py-2 px-3 rounded-lg text-sm font-bold transition-all text-stone-600';
+        panel.classList.remove('hidden');
+      } else {
+        domBtn.className = 'py-2 px-3 rounded-lg text-sm font-bold transition-all bg-white text-sage-700 shadow-2xs';
+        forBtn.className = 'py-2 px-3 rounded-lg text-sm font-bold transition-all text-stone-600';
+        panel.classList.add('hidden');
+      }
+    }
+
+    function applyCurrencyPreset(code, rate) {
+      document.getElementById('foreignCodeInput').value = code;
+      document.getElementById('exchangeRateInput').value = rate;
+    }
+
+    function renderMemberEditList() {
+      const container = document.getElementById('memberEditList');
+      container.innerHTML = tempMembers.map((m, idx) => `
+        <div class="flex items-center gap-2">
+          <span class="w-6 text-xs font-bold text-stone-400 text-center">${idx + 1}.</span>
+          <input
+            type="text"
+            value="${escapeHtml(m.name)}"
+            placeholder="輸入名字..."
+            onchange="updateTempMemberName(${idx}, this.value)"
+            class="flex-1 px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-sm font-semibold text-stone-800 focus:outline-none focus:bg-white focus:border-sage-500"
+          />
+          ${tempMembers.length > 2 ? `
+            <button
+              type="button"
+              onclick="removeTempMember(${idx})"
+              class="p-2 text-stone-400 hover:text-terracotta-600 rounded-lg"
+              title="移除成員"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          ` : '<div class="w-8"></div>'}
+        </div>
+      `).join('');
+    }
+
+    function updateTempMemberName(idx, val) {
+      tempMembers[idx].name = val.trim() || `成員${idx + 1}`;
+    }
+
+    function addMemberSlot() {
+      if (tempMembers.length >= 8) {
+        showToast('最多支援 8 位旅伴');
+        return;
+      }
+      tempMembers.push({
+        id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 100),
+        name: `成員${tempMembers.length + 1}`
+      });
+      renderMemberEditList();
+    }
+
+    function removeTempMember(idx) {
+      if (tempMembers.length <= 2) {
+        showToast('至少需要保留 2 位旅伴');
+        return;
+      }
+      tempMembers.splice(idx, 1);
+      renderMemberEditList();
+    }
+
+    function saveSettings() {
+      // 確保所有輸入框的值都已同步
+      const inputs = document.querySelectorAll('#memberEditList input');
+      inputs.forEach((inp, idx) => {
+        if (tempMembers[idx]) {
+          tempMembers[idx].name = inp.value.trim() || `成員${idx + 1}`;
+        }
+      });
+
+      const code = document.getElementById('foreignCodeInput').value.trim().toUpperCase() || 'JPY';
+      const rate = parseFloat(document.getElementById('exchangeRateInput').value);
+
+      if (tempIsForeign && (isNaN(rate) || rate <= 0)) {
+        showToast('請輸入正確的匯率數值');
+        return;
+      }
+
+      appState.isForeign = tempIsForeign;
+      appState.foreignCode = code;
+      appState.exchangeRate = isNaN(rate) || rate <= 0 ? 1 : rate;
+      appState.members = tempMembers;
+
+      syncFormDefaults();
+      saveToStorage();
+      renderAll();
+      closeSettingsModal();
+      showToast('設定已更新');
+    }
+
+    // ==========================================
+    // 8. 清空確認與提示元件
+    // ==========================================
+    function openConfirmDialog({ title, message, confirmText, onConfirm }) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      const actionBtn = document.getElementById('confirmActionBtn');
+      actionBtn.textContent = confirmText;
+      actionBtn.onclick = () => {
+        onConfirm();
+        closeConfirmModal();
+      };
+      modal.classList.remove('hidden');
+    }
+
+    function confirmClearAll() {
+      openConfirmDialog({
+        title: '清空所有帳目明細？',
+        message: '這將會刪除目前所有的花費明細，但會保留你的旅伴名單與匯率設定，方便與同一批朋友開啟新旅程。',
+        confirmText: '確定清空帳目',
+        onConfirm: () => {
+          appState.expenses = [];
+          cancelEdit();
+          saveToStorage();
+          renderAll();
+          showToast('已清空所有帳目明細（保留旅伴名單）');
+        }
+      });
+    }
+
+    function confirmClearExpensesFromSettings() {
+      openConfirmDialog({
+        title: '清空所有帳目明細？',
+        message: '這將會刪除目前所有的花費紀錄，但保留你的旅伴名單與幣別設定。確定要執行嗎？',
+        confirmText: '確定清空',
+        onConfirm: () => {
+          appState.expenses = [];
+          cancelEdit();
+          saveToStorage();
+          renderAll();
+          closeSettingsModal();
+          showToast('已清空所有帳目明細');
+        }
+      });
+    }
+
+    function confirmFullReset() {
+      openConfirmDialog({
+        title: '完全重置所有資料？',
+        message: '這將會徹底清除瀏覽器中儲存的所有紀錄（包含所有花費、自訂旅伴名單、旅程名稱與匯率設定），並恢復為初始預設狀態。',
+        confirmText: '確定完全重置',
+        onConfirm: () => {
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (e) {
+            console.error('清除本地儲存失敗:', e);
+          }
+          appState = {
+            tripName: '週末小旅行',
+            isForeign: false,
+            foreignCode: 'JPY',
+            exchangeRate: 0.215,
+            members: [
+              { id: 'm1', name: '成員A' },
+              { id: 'm2', name: '成員B' },
+              { id: 'm3', name: '成員C' },
+              { id: 'm4', name: '成員D' }
+            ],
+            expenses: []
+          };
+          formState = {
+            editingId: null,
+            entryCurrency: 'TWD',
+            payerId: 'm1',
+            splitterIds: ['m1', 'm2', 'm3', 'm4']
+          };
+          cancelEdit();
+          saveToStorage();
+          renderAll();
+          closeSettingsModal();
+          showToast('✨ 已完全重置所有資料，恢復初始狀態');
+        }
+      });
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
