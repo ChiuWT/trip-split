@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>旅伴極簡分帳｜國內外通用</title>
+  <!-- 手機桌面 App 圖示與名稱設定 (iOS & Android 支援) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="旅伴分帳" />
+  <meta name="application-name" content="旅伴分帳" />
+  <meta name="theme-color" content="#3B7A6B" />
+  <link id="faviconSvg" rel="icon" type="image/svg+xml" href="" />
+  <link id="faviconPng" rel="icon" type="image/png" sizes="192x192" href="" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="512x512" href="" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Noto Sans TC -->
@@ -84,10 +93,46 @@
   <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-stone-200/80 px-4 py-3">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 flex-1 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-sage-500 text-white flex items-center justify-center shrink-0 shadow-sm">
-          <!-- 行李箱 SVG 圖示 -->
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 6V4a2 2 0 012-2h2a2 2 0 012 2v2m-9 0h12a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2zm3 4v6m6-6v6" />
+        <!-- 專屬可愛旅伴分帳圖示 (SVG) -->
+        <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0 shadow-sm border border-sage-200/60" title="旅伴極簡分帳">
+          <svg viewBox="0 0 120 120" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="headerBgGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4B9482"/>
+                <stop offset="100%" stop-color="#2E6256"/>
+              </linearGradient>
+              <linearGradient id="headerSuitcaseGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FF8C73"/>
+                <stop offset="100%" stop-color="#E5654B"/>
+              </linearGradient>
+              <linearGradient id="headerCoinGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFE066"/>
+                <stop offset="100%" stop-color="#F59E0B"/>
+              </linearGradient>
+            </defs>
+            <rect width="120" height="120" rx="28" fill="url(#headerBgGrad)"/>
+            <!-- 行李箱提把 -->
+            <path d="M42 36 V26 C42 22.5 44.8 20 48.2 20 H63.8 C67.2 20 70 22.5 70 26 V36" fill="none" stroke="#FAF8F5" stroke-width="6.5" stroke-linecap="round"/>
+            <!-- 行李箱輪子 -->
+            <rect x="31" y="92" width="10" height="8" rx="4" fill="#244E44"/>
+            <rect x="71" y="92" width="10" height="8" rx="4" fill="#244E44"/>
+            <!-- 可愛珊瑚橘旅行箱主體 -->
+            <rect x="22" y="34" width="68" height="60" rx="16" fill="url(#headerSuitcaseGrad)"/>
+            <!-- 行李箱束帶線條 -->
+            <rect x="36" y="34" width="6" height="60" fill="#FFF5F2" fill-opacity="0.45"/>
+            <rect x="70" y="34" width="6" height="60" fill="#FFF5F2" fill-opacity="0.45"/>
+            <!-- 行李箱可愛微笑表情 -->
+            <circle cx="49" cy="60" r="2.8" fill="#5C2318"/>
+            <circle cx="63" cy="60" r="2.8" fill="#5C2318"/>
+            <path d="M52 65 Q56 69 60 65" fill="none" stroke="#5C2318" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- 閃亮微笑金幣 -->
+            <circle cx="84" cy="78" r="23" fill="#FFF8E7"/>
+            <circle cx="84" cy="78" r="20" fill="url(#headerCoinGrad)"/>
+            <circle cx="84" cy="78" r="15.5" fill="none" stroke="#FFFBEB" stroke-width="1.8" stroke-dasharray="3 2"/>
+            <text x="84" y="85.5" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="22" fill="#8C4A03">$</text>
+            <!-- 可愛小星星點綴 -->
+            <path d="M94 24 L96.2 29.8 L102 32 L96.2 34.2 L94 40 L91.8 34.2 L86 32 L91.8 29.8 Z" fill="#FFE066"/>
+            <circle cx="24" cy="24" r="3" fill="#FFE066" fill-opacity="0.85"/>
           </svg>
         </div>
         <div class="flex-1 min-w-0">
@@ -466,6 +511,20 @@
         完成並套用設定
       </button>
 
+      <!-- 手機桌面圖示預覽與更新提示 -->
+      <div class="bg-cream border border-stone-200/80 rounded-2xl p-3.5 flex items-center gap-3.5">
+        <img id="settingsIconPreview" alt="旅伴分帳桌面圖示預覽" class="w-13 h-13 rounded-2xl shadow-sm shrink-0 border border-stone-200/60" />
+        <div class="space-y-1 min-w-0">
+          <div class="text-xs font-bold text-stone-700 flex items-center gap-1.5">
+            <span>📱 手機桌面專屬圖示</span>
+            <span class="text-[10px] font-semibold bg-sage-100 text-sage-700 px-1.5 py-0.5 rounded-md">已啟用</span>
+          </div>
+          <p class="text-[11px] text-stone-500 leading-relaxed">
+            若之前已加入過桌面，請先長按刪除舊捷徑，再用瀏覽器「<strong>加入主畫面</strong>」即可顯示新圖示！
+          </p>
+        </div>
+      </div>
+
       <!-- 3. 資料管理與重置區 -->
       <div class="pt-3 border-t border-stone-200/80 space-y-2.5">
         <div class="flex items-center justify-between">
@@ -547,10 +606,91 @@
 
     // 初始化載入
     window.addEventListener('DOMContentLoaded', () => {
+      generateCuteAppIcons();
       loadFromStorage();
       syncFormDefaults();
       renderAll();
     });
+
+    // ==========================================
+    // 0. 動態產生可愛旅行箱＋金幣 App 圖示 (SVG & High-Res PNG)
+    // ==========================================
+    function generateCuteAppIcons() {
+      const svgMarkup = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4B9482"/>
+              <stop offset="100%" stop-color="#2E6256"/>
+            </linearGradient>
+            <linearGradient id="suitcaseGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FF8C73"/>
+              <stop offset="100%" stop-color="#E5654B"/>
+            </linearGradient>
+            <linearGradient id="coinGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFE066"/>
+              <stop offset="100%" stop-color="#F59E0B"/>
+            </linearGradient>
+          </defs>
+          <!-- 滿版背景 (iOS 會自動裁切圓角，滿版可避免白邊) -->
+          <rect width="120" height="120" fill="url(#bgGrad)"/>
+          <!-- 柔和背景光暈 -->
+          <circle cx="58" cy="60" r="46" fill="#FFFFFF" fill-opacity="0.06"/>
+          <!-- 行李箱提把 -->
+          <path d="M42 36 V26 C42 22.5 44.8 20 48.2 20 H63.8 C67.2 20 70 22.5 70 26 V36" fill="none" stroke="#FAF8F5" stroke-width="6.5" stroke-linecap="round"/>
+          <!-- 行李箱輪子 -->
+          <rect x="31" y="92" width="10" height="8" rx="4" fill="#1E4239"/>
+          <rect x="71" y="92" width="10" height="8" rx="4" fill="#1E4239"/>
+          <!-- 珊瑚橘旅行箱主體 -->
+          <rect x="22" y="34" width="68" height="60" rx="16" fill="url(#suitcaseGrad)"/>
+          <!-- 行李箱裝飾束帶 -->
+          <rect x="36" y="34" width="6" height="60" fill="#FFF5F2" fill-opacity="0.45"/>
+          <rect x="70" y="34" width="6" height="60" fill="#FFF5F2" fill-opacity="0.45"/>
+          <!-- 可愛表情 -->
+          <circle cx="49" cy="60" r="2.8" fill="#5C2318"/>
+          <circle cx="63" cy="60" r="2.8" fill="#5C2318"/>
+          <ellipse cx="44.5" cy="63.5" rx="2.5" ry="1.5" fill="#FFBEB0" fill-opacity="0.85"/>
+          <ellipse cx="67.5" cy="63.5" rx="2.5" ry="1.5" fill="#FFBEB0" fill-opacity="0.85"/>
+          <path d="M52 65 Q56 69 60 65" fill="none" stroke="#5C2318" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- 閃亮分帳金幣 -->
+          <circle cx="84" cy="78" r="23.5" fill="#FFF8E7"/>
+          <circle cx="84" cy="78" r="20" fill="url(#coinGrad)"/>
+          <circle cx="84" cy="78" r="15.5" fill="none" stroke="#FFFBEB" stroke-width="1.8" stroke-dasharray="3 2"/>
+          <text x="84" y="85.5" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="22" fill="#8C4A03">$</text>
+          <!-- 閃亮小星星 -->
+          <path d="M94 22 L96.5 28.5 L103 31 L96.5 33.5 L94 40 L91.5 33.5 L85 31 L91.5 28.5 Z" fill="#FFE066"/>
+          <circle cx="24" cy="24" r="3" fill="#FFE066" fill-opacity="0.85"/>
+        </svg>
+      `.trim();
+
+      const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
+      const faviconSvgEl = document.getElementById('faviconSvg');
+      if (faviconSvgEl) faviconSvgEl.href = svgDataUrl;
+
+      // 透過 Canvas 轉成 512x512 高解析度 PNG，確保 iOS Safari「加入主畫面」與 Android 都能完美顯示
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, 512, 512);
+          const pngDataUrl = canvas.toDataURL('image/png');
+
+          const appleIcon = document.getElementById('appleTouchIcon');
+          const pngIcon = document.getElementById('faviconPng');
+          const previewImg = document.getElementById('settingsIconPreview');
+
+          if (appleIcon) appleIcon.href = pngDataUrl;
+          if (pngIcon) pngIcon.href = pngDataUrl;
+          if (previewImg) previewImg.src = pngDataUrl;
+        } catch (err) {
+          console.error('產生桌面 PNG 圖示失敗:', err);
+        }
+      };
+      img.src = svgDataUrl;
+    }
 
     function loadFromStorage() {
       try {
