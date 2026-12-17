@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="旅伴分帳" />
   <meta name="theme-color" content="#0d9488" />
   <title>旅伴極簡分帳(By TinaC)</title>
@@ -13,221 +12,134 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
-      background-color: #f8fafc;
-      color: #1e293b;
-    }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; background: #f8fafc; color: #1e293b; }
+    input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     input[type="number"] { -moz-appearance: textfield; }
   </style>
 </head>
 <body class="min-h-screen pb-16">
   <div class="max-w-md mx-auto min-h-screen bg-slate-50 flex flex-col">
-
-    <!-- 頂部標題列 -->
-    <header class="bg-white border-b border-slate-200/80 px-4 pt-4 pb-3 sticky top-0 z-20">
+    <!-- 頂部 -->
+    <header class="bg-white border-b border-slate-200 px-4 pt-4 pb-3 sticky top-0 z-20">
       <div class="flex items-start justify-between gap-3">
         <div class="flex-1 min-w-0">
-          <!-- 可點擊原地修改旅程名稱 -->
-          <div id="tripTitleWrapper" class="group flex items-center gap-1.5 cursor-pointer py-0.5" title="點擊修改旅程名稱">
-            <h1 id="tripTitleDisplay" class="text-xl font-bold text-slate-800 leading-snug break-words border-b border-dashed border-slate-300 group-hover:border-teal-500">
-              旅伴極簡分帳
-            </h1>
-            <span class="text-slate-400 group-hover:text-teal-600 text-sm shrink-0">✎</span>
+          <div id="tripTitleWrapper" class="group flex items-center gap-1.5 cursor-pointer py-0.5">
+            <h1 id="tripTitleDisplay" class="text-xl font-bold text-slate-800 leading-snug break-words border-b border-dashed border-slate-300">旅伴極簡分帳</h1>
+            <span class="text-slate-400 text-sm shrink-0">✎</span>
           </div>
-          <input id="tripTitleInput" type="text" maxlength="24"
-            class="hidden w-full text-xl font-bold text-slate-800 bg-teal-50/60 border border-teal-400 rounded-lg px-2 py-0.5 focus:outline-none" />
-
-          <!-- 同行人數與幣別標籤 -->
-          <div class="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-500">
-            <span id="memberSummaryBadge" class="inline-flex items-center gap-1 bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">
-              👥 3 人同行
-            </span>
-            <span id="currencyBadge" class="inline-flex items-center gap-1 bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full font-medium">
-              🇹🇼 台幣
-            </span>
+          <input id="tripTitleInput" type="text" maxlength="24" class="hidden w-full text-xl font-bold text-slate-800 bg-teal-50 border border-teal-400 rounded-lg px-2 py-0.5 focus:outline-none" />
+          <div class="flex items-center gap-2 mt-1.5 text-xs text-slate-500">
+            <span id="memberSummaryBadge" class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">👥 3 人同行</span>
+            <span id="currencyBadge" class="bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full font-medium">🇹🇼 台幣</span>
           </div>
         </div>
-
-        <!-- 右上角精簡設定按鈕 -->
-        <button id="openSettingsBtn" type="button"
-          class="shrink-0 inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-sm font-medium px-3 py-2 rounded-xl transition cursor-pointer">
-          <span>⚙️</span>
-          <span>設定</span>
+        <button id="openSettingsBtn" type="button" class="shrink-0 inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-3 py-2 rounded-xl">
+          <span>⚙️</span><span>設定</span>
         </button>
       </div>
-
-      <!-- 可關閉的單行新手導引條 -->
-      <div id="onboardingBanner" class="mt-3 bg-amber-50 border border-amber-200/80 text-amber-900 text-xs rounded-xl px-3 py-2 flex items-start justify-between gap-2 leading-relaxed">
+      <div id="onboardingBanner" class="mt-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-xl px-3 py-2 flex items-start justify-between gap-2 leading-relaxed">
         <span>💡 點「設定」可調整旅伴成員、外幣匯率，或清除重置本地記帳紀錄</span>
-        <button id="dismissBannerBtn" type="button" class="text-amber-600 hover:text-amber-900 font-bold px-1 shrink-0 cursor-pointer" aria-label="關閉提示">✕</button>
+        <button id="dismissBannerBtn" type="button" class="text-amber-600 font-bold px-1 shrink-0">✕</button>
       </div>
     </header>
 
-    <!-- 三分頁導覽列 -->
-    <nav class="bg-white border-b border-slate-200 px-4 pt-2 sticky top-[76px] z-10">
-      <div class="grid grid-cols-3 gap-1">
-        <button type="button" data-tab="add"
-          class="tab-btn py-2.5 text-sm font-semibold border-b-2 border-teal-600 text-teal-700 transition cursor-pointer">
-          新增記帳
-        </button>
-        <button type="button" data-tab="list"
-          class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition flex items-center justify-center gap-1 cursor-pointer">
-          <span>帳目明細</span>
-          <span id="expenseCountBadge" class="text-xs bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full font-semibold">0</span>
-        </button>
-        <button type="button" data-tab="settle"
-          class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition cursor-pointer">
-          結算與分享
-        </button>
-      </div>
+    <!-- 分頁導覽 -->
+    <nav class="bg-white border-b border-slate-200 px-4 pt-1 sticky top-[74px] z-10 grid grid-cols-3 gap-1">
+      <button type="button" data-tab="add" class="tab-btn py-2.5 text-sm font-semibold border-b-2 border-teal-600 text-teal-700">新增記帳</button>
+      <button type="button" data-tab="list" class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 flex items-center justify-center gap-1">
+        <span>帳目明細</span><span id="expenseCountBadge" class="text-xs bg-slate-100 text-slate-600 px-1.5 rounded-full font-semibold">0</span>
+      </button>
+      <button type="button" data-tab="settle" class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500">結算與分享</button>
     </nav>
 
-    <!-- 主要內容區 -->
     <main class="flex-1 p-4">
-
-      <!-- 分頁 1：新增記帳 -->
-      <section id="tab-add" class="tab-panel space-y-6">
-        <form id="expenseForm" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 space-y-6">
-
-          <!-- 消費項目 -->
+      <!-- 1. 新增記帳 -->
+      <section id="tab-add" class="tab-panel">
+        <form id="expenseForm" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-6">
           <div>
             <label for="itemTitle" class="block text-sm font-semibold text-slate-700 mb-2">消費項目</label>
-            <input id="itemTitle" type="text" placeholder="例如：晚餐、車票、零食" required
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20" />
+            <input id="itemTitle" type="text" placeholder="例如：晚餐、車票、零食" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base focus:outline-none focus:border-teal-500" />
           </div>
 
-          <!-- 金額與幣別切換（純數字鍵盤） -->
           <div>
             <div class="flex items-center justify-between mb-2">
               <label for="itemAmount" class="text-sm font-semibold text-slate-700">金額</label>
               <div id="entryCurrencyToggle" class="hidden inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium">
-                <button type="button" data-currency="foreign" class="curr-mode-btn px-2.5 py-1 rounded-md bg-white text-teal-700 shadow-sm cursor-pointer">
-                  外幣 (<span id="toggleForeignCode">JPY</span>)
-                </button>
-                <button type="button" data-currency="TWD" class="curr-mode-btn px-2.5 py-1 rounded-md text-slate-600 cursor-pointer">
-                  🇹🇼 台幣
-                </button>
+                <button type="button" data-currency="foreign" class="curr-mode-btn px-2.5 py-1 rounded-md bg-white text-teal-700 shadow-sm">外幣 (<span id="toggleForeignCode">JPY</span>)</button>
+                <button type="button" data-currency="TWD" class="curr-mode-btn px-2.5 py-1 rounded-md text-slate-600">🇹🇼 台幣</button>
               </div>
             </div>
-
             <div class="relative">
-              <span id="amountPrefix" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm select-none">NT$</span>
-              <input id="itemAmount" type="number" inputmode="decimal" step="any" min="0" placeholder="0" required
-                class="w-full rounded-xl border border-slate-300 pl-14 pr-4 py-2.5 text-lg font-semibold text-slate-800 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20" />
+              <span id="amountPrefix" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">NT$</span>
+              <input id="itemAmount" type="number" inputmode="decimal" step="any" min="0" placeholder="0" required class="w-full rounded-xl border border-slate-300 pl-14 pr-4 py-2.5 text-lg font-semibold text-slate-800 focus:outline-none focus:border-teal-500" />
             </div>
-
-            <div id="amountPreviewRow" class="mt-2 flex items-center justify-between text-xs text-slate-500 min-h-[18px]">
-              <span id="twdConvertedPreview" class="font-medium text-teal-700"></span>
+            <div class="mt-2 flex items-center justify-between text-xs text-slate-500 min-h-[18px]">
+              <span id="twdConvertedPreview"></span>
               <span id="perPersonPreview"></span>
             </div>
           </div>
 
-          <!-- 誰先付錢 -->
           <div class="pt-4 border-t border-slate-100">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center justify-between gap-2 mb-3">
               <label class="text-sm font-semibold text-slate-700 shrink-0">誰先付錢？</label>
-              <button id="quickMemberHintBtn" type="button"
-                class="inline-flex items-center gap-1 bg-teal-50 hover:bg-teal-100 active:scale-95 text-teal-700 border border-teal-200/80 text-xs font-medium px-2.5 py-1 rounded-full transition cursor-pointer">
-                <span>👥</span>
-                <span>點此調整人數或成員名稱</span>
-                <span>›</span>
+              <button id="quickMemberHintBtn" type="button" class="inline-flex items-center gap-1 bg-teal-50 text-teal-700 border border-teal-200 text-xs font-medium px-2.5 py-1 rounded-full">
+                <span>👥</span><span>點此調整人數或成員名稱</span><span>›</span>
               </button>
             </div>
             <div id="payerButtons" class="flex flex-wrap gap-2.5"></div>
           </div>
 
-          <!-- 誰要分攤 -->
           <div class="pt-4 border-t border-slate-100">
             <div class="flex items-center justify-between mb-3">
               <label class="text-sm font-semibold text-slate-700">誰要分攤？</label>
-              <button id="selectAllSplitBtn" type="button" class="text-xs font-medium text-teal-600 hover:text-teal-800 px-2 py-1 rounded-lg hover:bg-teal-50 transition cursor-pointer">
-                全選
-              </button>
+              <button id="selectAllSplitBtn" type="button" class="text-xs font-medium text-teal-600">全選</button>
             </div>
             <div id="splitButtons" class="flex flex-wrap gap-2.5"></div>
           </div>
 
-          <!-- 送出按鈕 -->
-          <div class="pt-2">
-            <button type="submit"
-              class="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold py-3 rounded-xl shadow-sm transition text-base cursor-pointer">
-              ＋ 加入這筆帳
-            </button>
-          </div>
+          <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl shadow-sm text-base">＋ 加入這筆帳</button>
         </form>
       </section>
 
-      <!-- 分頁 2：帳目明細 -->
+      <!-- 2. 帳目明細 -->
       <section id="tab-list" class="tab-panel hidden space-y-4">
-        <div id="listActionHeader" class="hidden bg-white rounded-2xl border border-slate-200/80 p-3.5 flex items-center justify-between gap-3">
+        <div id="listActionHeader" class="hidden bg-white rounded-2xl border border-slate-200 p-3.5 flex items-center justify-between gap-3">
           <div>
             <div class="text-xs text-slate-500">累積總花費 (台幣)</div>
             <div id="listTotalTwd" class="text-lg font-bold text-slate-800">NT$ 0</div>
           </div>
-          <button id="copyExpenseListBtn" type="button"
-            class="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 active:scale-95 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
-            <span>📋</span>
-            <span>一鍵複製消費明細清單</span>
+          <button id="copyExpenseListBtn" type="button" class="inline-flex items-center gap-1.5 bg-teal-600 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl shadow-sm">
+            <span>📋</span><span>一鍵複製消費明細清單</span>
           </button>
         </div>
-
         <div id="expenseListContainer" class="space-y-2.5"></div>
       </section>
 
-      <!-- 分頁 3：結算與分享（順序：轉帳建議 -> 總花費 -> 個人淨額 -> 預覽與單一複製按鈕） -->
+      <!-- 3. 結算與分享 -->
       <section id="tab-settle" class="tab-panel hidden space-y-4">
-
-        <!-- 1. 建議轉帳方式 -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
-          <h2 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-1.5">
-            <span>💸</span>
-            <span>建議轉帳方式（最少轉帳次數）</span>
-          </h2>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <h2 class="text-sm font-bold text-slate-800 mb-3">💸 建議轉帳方式（最少轉帳次數）</h2>
           <div id="transferPlanContainer" class="space-y-2"></div>
         </div>
-
-        <!-- 2. 旅程總花費 -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
-          <h2 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-1.5">
-            <span>🧾</span>
-            <span>旅程總花費</span>
-          </h2>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <h2 class="text-sm font-bold text-slate-800 mb-2">🧾 旅程總花費</h2>
           <div class="flex items-baseline justify-between">
             <span class="text-xs text-slate-500">總金額（折合台幣）</span>
             <span id="settleTotalTwd" class="text-xl font-extrabold text-teal-700">NT$ 0</span>
           </div>
           <div id="settleSubStats" class="mt-1.5 text-xs text-slate-500 flex flex-wrap justify-between gap-2"></div>
         </div>
-
-        <!-- 3. 個人收支淨額 -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
-          <h2 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-1.5">
-            <span>⚖️</span>
-            <span>個人收支淨額</span>
-          </h2>
-          <div id="memberBalanceContainer" class="space-y-2.5"></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <h2 class="text-sm font-bold text-slate-800 mb-3">⚖️ 個人收支淨額</h2>
+          <div id="memberBalanceContainer" class="space-y-2"></div>
         </div>
-
-        <!-- 4. 分享文字預覽與單一複製按鈕 -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3">
-          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-            <span>📄</span>
-            <span>分享文字預覽（可複製貼上）</span>
-          </h2>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <h2 class="text-sm font-bold text-slate-800">📄 分享文字預覽（可複製貼上）</h2>
           <pre id="sharePreviewBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700 whitespace-pre-wrap break-words font-sans leading-relaxed max-h-60 overflow-y-auto"></pre>
-          <button id="copySettlementBtn" type="button"
-            class="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold py-3 rounded-xl shadow-sm transition text-sm flex items-center justify-center gap-1.5 cursor-pointer">
-            <span>📋</span>
-            <span id="copySettlementBtnText">複製上方結算文字</span>
+          <button id="copySettlementBtn" type="button" class="w-full bg-teal-600 text-white font-bold py-3 rounded-xl shadow-sm text-sm flex items-center justify-center gap-1.5">
+            <span>📋</span><span id="copySettlementBtnText">複製上方結算文字</span>
           </button>
         </div>
-
       </section>
     </main>
   </div>
@@ -235,903 +147,422 @@
   <!-- 設定彈窗 -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
         <h3 class="font-bold text-base text-slate-800">⚙️ 設定</h3>
-        <button id="closeSettingsBtn" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold flex items-center justify-center cursor-pointer">✕</button>
+        <button id="closeSettingsBtn" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold">✕</button>
       </div>
-
       <div class="p-4 overflow-y-auto space-y-5 text-sm">
-        <!-- 1. 旅伴名單設定 -->
         <div>
-          <label for="membersInput" class="block font-bold text-slate-800 mb-1">
-            1. 旅伴名單設定（最少 2 人，最多 8 人）
-          </label>
+          <label for="membersInput" class="block font-bold text-slate-800 mb-1">1. 旅伴名單設定（最少 2 人，最多 8 人）</label>
           <p class="text-xs text-slate-500 mb-2">請用逗號（, 或 、）分隔每位成員名稱</p>
-          <input id="membersInput" type="text" placeholder="例如：我, 小美, 阿哲, 大雄"
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-teal-500" />
+          <input id="membersInput" type="text" placeholder="例如：我, 小美, 阿哲, 大雄" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-teal-500" />
         </div>
-
-        <!-- 2. 旅遊幣別與匯率 -->
         <div class="pt-4 border-t border-slate-100 space-y-3">
           <div class="font-bold text-slate-800">2. 旅遊幣別與匯率</div>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-mode="domestic" class="travel-mode-btn py-2 px-3 rounded-xl border text-xs font-semibold transition cursor-pointer">
-              🇹🇼 國內旅遊 (台幣)
-            </button>
-            <button type="button" data-mode="foreign" class="travel-mode-btn py-2 px-3 rounded-xl border text-xs font-semibold transition cursor-pointer">
-              ✈️ 國外旅遊 (外幣)
-            </button>
+            <button type="button" data-mode="domestic" class="travel-mode-btn py-2 px-3 rounded-xl border text-xs font-semibold">🇹🇼 國內旅遊 (台幣)</button>
+            <button type="button" data-mode="foreign" class="travel-mode-btn py-2 px-3 rounded-xl border text-xs font-semibold">✈️ 國外旅遊 (外幣)</button>
           </div>
-
           <div id="foreignSettingsBox" class="hidden bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-3">
-            <div>
-              <span class="block text-xs text-slate-500 mb-1.5">快速帶入常用外幣：</span>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" data-code="JPY" data-rate="0.21" class="preset-curr-btn text-xs bg-white border border-slate-200 hover:border-teal-400 px-2.5 py-1 rounded-lg cursor-pointer">🇯🇵 日幣 JPY</button>
-                <button type="button" data-code="KRW" data-rate="0.023" class="preset-curr-btn text-xs bg-white border border-slate-200 hover:border-teal-400 px-2.5 py-1 rounded-lg cursor-pointer">🇰🇷 韓元 KRW</button>
-                <button type="button" data-code="THB" data-rate="0.95" class="preset-curr-btn text-xs bg-white border border-slate-200 hover:border-teal-400 px-2.5 py-1 rounded-lg cursor-pointer">🇹🇭 泰銖 THB</button>
-                <button type="button" data-code="USD" data-rate="32.5" class="preset-curr-btn text-xs bg-white border border-slate-200 hover:border-teal-400 px-2.5 py-1 rounded-lg cursor-pointer">🇺🇸 美金 USD</button>
-                <button type="button" data-code="EUR" data-rate="35.0" class="preset-curr-btn text-xs bg-white border border-slate-200 hover:border-teal-400 px-2.5 py-1 rounded-lg cursor-pointer">🇪🇺 歐元 EUR</button>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-code="JPY" data-rate="0.21" class="preset-curr-btn text-xs bg-white border border-slate-200 px-2 py-1 rounded-lg">🇯🇵 日幣</button>
+              <button type="button" data-code="KRW" data-rate="0.023" class="preset-curr-btn text-xs bg-white border border-slate-200 px-2 py-1 rounded-lg">🇰🇷 韓元</button>
+              <button type="button" data-code="THB" data-rate="0.95" class="preset-curr-btn text-xs bg-white border border-slate-200 px-2 py-1 rounded-lg">🇹🇭 泰銖</button>
+              <button type="button" data-code="USD" data-rate="32.5" class="preset-curr-btn text-xs bg-white border border-slate-200 px-2 py-1 rounded-lg">🇺🇸 美金</button>
+              <button type="button" data-code="EUR" data-rate="35.0" class="preset-curr-btn text-xs bg-white border border-slate-200 px-2 py-1 rounded-lg">🇪🇺 歐元</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">外幣代碼</label>
+                <input id="foreignCodeInput" type="text" maxlength="6" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm uppercase bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">1 外幣 = 幾台幣</label>
+                <input id="exchangeRateInput" type="number" inputmode="decimal" step="any" min="0.0001" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm bg-white" />
               </div>
             </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label for="foreignCodeInput" class="block text-xs font-medium text-slate-600 mb-1">外幣代碼</label>
-                <input id="foreignCodeInput" type="text" maxlength="6" placeholder="JPY"
-                  class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm uppercase bg-white" />
-              </div>
-              <div>
-                <label for="exchangeRateInput" class="block text-xs font-medium text-slate-600 mb-1">1 外幣 = 幾台幣</label>
-                <input id="exchangeRateInput" type="number" inputmode="decimal" step="any" min="0.0001" placeholder="0.21"
-                  class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm bg-white" />
-              </div>
+            <button id="fetchRateBtn" type="button" class="w-full py-2 px-3 rounded-lg border border-teal-300 bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-semibold transition">
+              🔄 一鍵抓取最新參考匯率
+            </button>
+            <div class="text-[11px] text-slate-400 leading-relaxed">
+              <span id="rateStatusText">點擊上方按鈕可帶入當天國際參考匯率（仍可手動微調）。</span><br />
+              匯率資料來源：<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" class="underline hover:text-teal-600">ExchangeRate-API</a>
             </div>
           </div>
         </div>
-
-        <button id="saveSettingsBtn" type="button"
-          class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 rounded-xl transition cursor-pointer">
-          儲存設定
-        </button>
-
-        <!-- 3. 手機桌面圖示預覽（w-14 h-14 56x56px 防止壓縮文字） -->
+        <button id="saveSettingsBtn" type="button" class="w-full bg-teal-600 text-white font-bold py-2.5 rounded-xl">儲存設定</button>
         <div class="pt-4 border-t border-slate-100">
           <div class="font-bold text-slate-800 mb-2">3. 手機桌面捷徑圖示</div>
-          <div class="flex items-center gap-3 bg-slate-50 border border-slate-200/80 rounded-xl p-3">
-            <img id="previewAppIcon" alt="旅伴分帳圖示" class="w-14 h-14 rounded-2xl shadow-sm shrink-0 object-cover border border-slate-200 bg-teal-500" />
-            <div class="flex-1 min-w-0">
-              <div class="font-semibold text-slate-800 text-xs">旅伴分帳（專屬圖示）</div>
-              <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                在瀏覽器點選「加入主畫面」，即可在手機桌面建立捷徑。
-              </p>
-            </div>
+          <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <img id="previewAppIcon" alt="圖示" class="w-14 h-14 rounded-2xl shrink-0 object-cover border border-slate-200" />
+            <p class="flex-1 min-w-0 text-xs text-slate-500 leading-relaxed">在瀏覽器點選「分享 → 加入主畫面」，即可在桌面建立可愛專屬圖示。</p>
           </div>
         </div>
-
-        <!-- 4. 資料管理與重置（採用按兩下確認機制，相容所有手機內建瀏覽器與預覽器） -->
         <div class="pt-4 border-t border-slate-100 space-y-2">
-          <div class="font-bold text-rose-600">4. 資料管理與重置</div>
-          <button id="clearExpensesBtn" type="button"
-            class="w-full text-left px-3 py-2.5 rounded-xl border border-rose-200 bg-rose-50/60 hover:bg-rose-100/70 text-rose-700 text-xs font-semibold transition cursor-pointer">
-            🧹 清空所有帳目明細（保留旅伴名單與匯率）
-          </button>
-          <button id="resetAllBtn" type="button"
-            class="w-full text-left px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-medium transition cursor-pointer">
-            🔄 完全重置所有資料（恢復出廠預設）
-          </button>
+          <div class="font-bold text-rose-600">4. 資料管理與重置（按兩下確認）</div>
+          <button id="clearExpensesBtn" type="button" class="w-full text-left px-3 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold">🧹 清空所有帳目明細（保留旅伴名單）</button>
+          <button id="resetAllBtn" type="button" class="w-full text-left px-3 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-medium">🔄 完全重置所有資料（恢復最初網頁預設）</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 底部浮動提示 Toast -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-800/95 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap max-w-[92vw] truncate"></div>
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap max-w-[92vw] truncate"></div>
 
   <script>
     (function () {
       const STORAGE_KEY = 'trip_split_app_v1';
       const MAX_MEMBERS = 8;
-      let memoryFallback = null;
-
-      const defaultState = {
-        tripTitle: '旅伴極簡分帳',
-        members: ['我', '旅伴 B', '旅伴 C'],
-        mode: 'domestic',
-        foreignCode: 'JPY',
-        exchangeRate: 0.21,
-        expenses: [],
-        bannerDismissed: false
-      };
+      let memStore = null;
+      const defaultState = { tripTitle: '旅伴極簡分帳', members: ['我', '旅伴 B', '旅伴 C'], mode: 'domestic', foreignCode: 'JPY', exchangeRate: 0.21, expenses: [], bannerDismissed: false };
+      const $ = (id) => document.getElementById(id);
 
       function loadState() {
-        try {
-          const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            return Object.assign({}, defaultState, parsed);
-          }
-        } catch (e) {
-          if (memoryFallback) return Object.assign({}, defaultState, memoryFallback);
-        }
+        try { const r = localStorage.getItem(STORAGE_KEY); if (r) return Object.assign({}, defaultState, JSON.parse(r)); } catch (e) { if (memStore) return Object.assign({}, defaultState, memStore); }
         return JSON.parse(JSON.stringify(defaultState));
       }
-
       function saveState() {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          memoryFallback = JSON.parse(JSON.stringify(state));
-        }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { memStore = JSON.parse(JSON.stringify(state)); }
       }
 
       let state = loadState();
-      if (!Array.isArray(state.members) || state.members.length < 2) {
-        state.members = ['我', '旅伴 B', '旅伴 C'];
-      }
-      if (!Array.isArray(state.expenses)) {
-        state.expenses = [];
-      }
-
-      let selectedPayer = state.members[0];
+      let selectedPayer = state.members[0] || '我';
       let selectedSplits = new Set(state.members);
       let entryCurrency = state.mode === 'foreign' ? 'foreign' : 'TWD';
-      let tempSettingsMode = state.mode;
-
-      const $ = (id) => document.getElementById(id);
+      let tempMode = state.mode;
+      let confirmStep = { clear: false, reset: false };
 
       function showToast(msg) {
-        const toast = $('toast');
-        if (!toast) return;
-        toast.textContent = msg;
-        toast.classList.remove('opacity-0');
-        toast.classList.add('opacity-100');
-        clearTimeout(toast._timer);
-        toast._timer = setTimeout(() => {
-          toast.classList.remove('opacity-100');
-          toast.classList.add('opacity-0');
-        }, 2500);
+        const t = $('toast'); t.textContent = msg; t.classList.replace('opacity-0', 'opacity-100');
+        clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.replace('opacity-100', 'opacity-0'), 2600);
       }
+      const fmt = (n) => (Math.round(n * 100) / 100).toLocaleString('zh-TW', { maximumFractionDigits: 2 });
+      const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-      function formatNum(n) {
-        const rounded = Math.round(n * 100) / 100;
-        return rounded.toLocaleString('zh-TW', { maximumFractionDigits: 2 });
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+      function drawIcon() {
+        try {
+          const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#0d9488'; ctx.fillRect(0, 0, 256, 256);
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 12; ctx.strokeRect(98, 46, 60, 28);
+          ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.roundRect(56, 68, 144, 125, 22); ctx.fill();
+          ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(108, 126, 7, 0, 7); ctx.arc(148, 126, 7, 0, 7); ctx.fill();
+          ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(128, 134, 12, 0.4, 2.7); ctx.stroke();
+          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(187, 179, 36, 0, 7); ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.stroke();
+          ctx.fillStyle = '#92400e'; ctx.font = 'bold 38px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('$', 187, 181);
+          const url = c.toDataURL('image/png');
+          $('appleTouchIcon').href = url; $('faviconIcon').href = url; $('previewAppIcon').src = url;
+        } catch (e) {}
       }
 
       function renderHeader() {
         $('tripTitleDisplay').textContent = state.tripTitle || '旅伴極簡分帳';
         $('memberSummaryBadge').textContent = `👥 ${state.members.length} 人同行`;
-        if (state.mode === 'foreign') {
-          $('currencyBadge').textContent = `✈️ ${state.foreignCode} (×${state.exchangeRate})`;
-        } else {
-          $('currencyBadge').textContent = '🇹🇼 台幣';
-        }
+        $('currencyBadge').textContent = state.mode === 'foreign' ? `✈️ ${state.foreignCode} (×${state.exchangeRate})` : '🇹🇼 台幣';
         $('expenseCountBadge').textContent = state.expenses.length;
-
-        if (state.bannerDismissed) {
-          $('onboardingBanner').classList.add('hidden');
-        } else {
-          $('onboardingBanner').classList.remove('hidden');
-        }
+        $('onboardingBanner').classList.toggle('hidden', !!state.bannerDismissed);
       }
 
       function renderAddForm() {
-        if (!state.members.includes(selectedPayer)) {
-          selectedPayer = state.members[0];
-        }
+        if (!state.members.includes(selectedPayer)) selectedPayer = state.members[0];
         selectedSplits = new Set([...selectedSplits].filter((m) => state.members.includes(m)));
-        if (selectedSplits.size === 0) {
-          selectedSplits = new Set(state.members);
-        }
+        if (!selectedSplits.size) selectedSplits = new Set(state.members);
 
-        if (state.mode === 'foreign') {
-          $('entryCurrencyToggle').classList.remove('hidden');
-          $('toggleForeignCode').textContent = state.foreignCode;
-        } else {
-          $('entryCurrencyToggle').classList.add('hidden');
-          entryCurrency = 'TWD';
-        }
+        $('entryCurrencyToggle').classList.toggle('hidden', state.mode !== 'foreign');
+        if (state.mode !== 'foreign') entryCurrency = 'TWD';
+        $('toggleForeignCode').textContent = state.foreignCode;
 
-        document.querySelectorAll('.curr-mode-btn').forEach((btn) => {
-          const active = btn.dataset.currency === entryCurrency;
-          btn.className = active
-            ? 'curr-mode-btn px-2.5 py-1 rounded-md bg-white text-teal-700 shadow-sm font-semibold cursor-pointer'
-            : 'curr-mode-btn px-2.5 py-1 rounded-md text-slate-600 cursor-pointer';
+        document.querySelectorAll('.curr-mode-btn').forEach((b) => {
+          const act = b.dataset.currency === entryCurrency;
+          b.className = act ? 'curr-mode-btn px-2.5 py-1 rounded-md bg-white text-teal-700 shadow-sm font-semibold' : 'curr-mode-btn px-2.5 py-1 rounded-md text-slate-600';
         });
-
         $('amountPrefix').textContent = entryCurrency === 'foreign' ? state.foreignCode : 'NT$';
 
-        // 誰先付錢按鈕
-        const payerContainer = $('payerButtons');
-        payerContainer.innerHTML = '';
-        state.members.forEach((member) => {
-          const active = member === selectedPayer;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = member;
-          btn.className = active
-            ? 'px-4 py-2 rounded-full text-sm font-bold bg-teal-600 text-white shadow-sm transition cursor-pointer'
-            : 'px-4 py-2 rounded-full text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
-          btn.addEventListener('click', () => {
-            selectedPayer = member;
-            renderAddForm();
-          });
-          payerContainer.appendChild(btn);
-        });
-
-        // 誰要分攤按鈕
-        const splitContainer = $('splitButtons');
-        splitContainer.innerHTML = '';
-        state.members.forEach((member) => {
-          const active = selectedSplits.has(member);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = (active ? '✓ ' : '') + member;
-          btn.className = active
-            ? 'px-4 py-2 rounded-full text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300 transition cursor-pointer'
-            : 'px-4 py-2 rounded-full text-sm font-medium bg-slate-100 text-slate-400 border border-transparent hover:bg-slate-200 transition cursor-pointer';
-          btn.addEventListener('click', () => {
-            if (selectedSplits.has(member)) {
-              if (selectedSplits.size === 1) {
-                showToast('⚠️ 至少需要 1 位分攤成員');
-                return;
-              }
-              selectedSplits.delete(member);
-            } else {
-              selectedSplits.add(member);
-            }
-            renderAddForm();
-            updateAmountPreview();
-          });
-          splitContainer.appendChild(btn);
-        });
-
-        updateAmountPreview();
-      }
-
-      function updateAmountPreview() {
-        const rawVal = parseFloat($('itemAmount').value);
-        if (!rawVal || rawVal <= 0) {
-          $('twdConvertedPreview').textContent = '';
-          $('perPersonPreview').textContent = '';
-          return;
-        }
-        const twdAmount = entryCurrency === 'foreign' ? rawVal * state.exchangeRate : rawVal;
-        const count = Math.max(1, selectedSplits.size);
-        const perPerson = twdAmount / count;
-
-        $('twdConvertedPreview').textContent =
-          entryCurrency === 'foreign' ? `≈ NT$ ${formatNum(twdAmount)}` : '';
-        $('perPersonPreview').textContent = `每人約 NT$ ${formatNum(perPerson)}`;
-      }
-
-      function renderExpenseList() {
-        const container = $('expenseListContainer');
-        const header = $('listActionHeader');
-
-        if (state.expenses.length === 0) {
-          header.classList.add('hidden');
-          container.innerHTML = `
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-8 text-center space-y-2">
-              <div class="text-3xl">🧾</div>
-              <div class="text-sm font-semibold text-slate-700">目前還沒有任何記帳紀錄</div>
-              <p class="text-xs text-slate-400">切回「新增記帳」分頁記下第一筆花費吧！</p>
-            </div>`;
-          return;
-        }
-
-        header.classList.remove('hidden');
-        const totalTwd = state.expenses.reduce((sum, item) => sum + item.twdAmount, 0);
-        $('listTotalTwd').textContent = `NT$ ${formatNum(totalTwd)}`;
-
-        container.innerHTML = '';
-        state.expenses
-          .slice()
-          .reverse()
-          .forEach((item) => {
-            const card = document.createElement('div');
-            card.className = 'bg-white rounded-2xl border border-slate-200/80 p-3.5 flex items-start justify-between gap-3';
-
-            const foreignSub =
-              item.currency !== 'TWD'
-                ? `<div class="text-xs text-slate-400 mt-0.5">${escapeHtml(item.currency)} ${formatNum(item.originalAmount)} × ${item.rate}</div>`
-                : '';
-
-            card.innerHTML = `
-              <div class="min-w-0 flex-1">
-                <div class="font-bold text-slate-800 text-sm break-words">${escapeHtml(item.title)}</div>
-                <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-                  <span class="bg-teal-50 text-teal-700 font-semibold px-2 py-0.5 rounded-md">${escapeHtml(item.payer)} 先付</span>
-                  <span class="text-slate-500">分攤：${item.splits.map(escapeHtml).join('、')}</span>
-                </div>
-              </div>
-              <div class="text-right shrink-0 flex items-start gap-2">
-                <div>
-                  <div class="font-bold text-slate-800 text-sm">NT$ ${formatNum(item.twdAmount)}</div>
-                  ${foreignSub}
-                </div>
-                <button type="button" data-del-id="${item.id}" class="del-expense-btn text-slate-300 hover:text-rose-500 p-1 text-sm cursor-pointer" title="刪除">✕</button>
-              </div>
-            `;
-            container.appendChild(card);
-          });
-      }
-
-      function computeSettlement() {
-        const paid = {};
-        const owed = {};
+        const pb = $('payerButtons'); pb.innerHTML = '';
         state.members.forEach((m) => {
-          paid[m] = 0;
-          owed[m] = 0;
+          const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = m;
+          btn.className = m === selectedPayer ? 'px-4 py-2 rounded-full text-sm font-bold bg-teal-600 text-white shadow-sm' : 'px-4 py-2 rounded-full text-sm font-medium bg-slate-100 text-slate-700';
+          btn.onclick = () => { selectedPayer = m; renderAddForm(); };
+          pb.appendChild(btn);
         });
 
-        let totalTwd = 0;
-        const foreignTotals = {};
-
-        state.expenses.forEach((item) => {
-          totalTwd += item.twdAmount;
-          if (item.currency !== 'TWD') {
-            foreignTotals[item.currency] = (foreignTotals[item.currency] || 0) + item.originalAmount;
-          }
-          if (paid[item.payer] !== undefined) {
-            paid[item.payer] += item.twdAmount;
-          }
-          const validSplits = item.splits.filter((m) => owed[m] !== undefined);
-          if (validSplits.length > 0) {
-            const share = item.twdAmount / validSplits.length;
-            validSplits.forEach((m) => {
-              owed[m] += share;
-            });
-          }
+        const sb = $('splitButtons'); sb.innerHTML = '';
+        state.members.forEach((m) => {
+          const act = selectedSplits.has(m);
+          const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = (act ? '✓ ' : '') + m;
+          btn.className = act ? 'px-4 py-2 rounded-full text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300' : 'px-4 py-2 rounded-full text-sm font-medium bg-slate-100 text-slate-400 border border-transparent';
+          btn.onclick = () => {
+            if (selectedSplits.has(m)) { if (selectedSplits.size === 1) return showToast('⚠️ 至少需要 1 位分攤成員'); selectedSplits.delete(m); }
+            else selectedSplits.add(m);
+            renderAddForm();
+          };
+          sb.appendChild(btn);
         });
-
-        const balances = state.members.map((m) => ({
-          name: m,
-          paid: paid[m],
-          owed: owed[m],
-          net: paid[m] - owed[m]
-        }));
-
-        const debtors = balances
-          .filter((b) => b.net < -0.5)
-          .map((b) => ({ name: b.name, amount: -b.net }))
-          .sort((a, b) => b.amount - a.amount);
-
-        const creditors = balances
-          .filter((b) => b.net > 0.5)
-          .map((b) => ({ name: b.name, amount: b.net }))
-          .sort((a, b) => b.amount - a.amount);
-
-        const transfers = [];
-        let i = 0;
-        let j = 0;
-        while (i < debtors.length && j < creditors.length) {
-          const amt = Math.min(debtors[i].amount, creditors[j].amount);
-          if (amt >= 1) {
-            transfers.push({
-              from: debtors[i].name,
-              to: creditors[j].name,
-              amount: Math.round(amt)
-            });
-          }
-          debtors[i].amount -= amt;
-          creditors[j].amount -= amt;
-          if (debtors[i].amount < 0.5) i++;
-          if (creditors[j].amount < 0.5) j++;
-        }
-
-        return { totalTwd, foreignTotals, balances, transfers };
+        updatePreview();
       }
 
-      function renderSettlement() {
-        const { totalTwd, foreignTotals, balances, transfers } = computeSettlement();
+      function updatePreview() {
+        const v = parseFloat($('itemAmount').value);
+        if (!v || v <= 0) { $('twdConvertedPreview').textContent = ''; $('perPersonPreview').textContent = ''; return; }
+        const twd = entryCurrency === 'foreign' ? v * state.exchangeRate : v;
+        $('twdConvertedPreview').textContent = entryCurrency === 'foreign' ? `≈ NT$ ${fmt(twd)}` : '';
+        $('perPersonPreview').textContent = `每人約 NT$ ${fmt(twd / Math.max(1, selectedSplits.size))}`;
+      }
 
-        // 1. 建議轉帳方式
-        const transferBox = $('transferPlanContainer');
-        if (state.expenses.length === 0) {
-          transferBox.innerHTML = `<div class="text-xs text-slate-400 py-2">尚無消費紀錄，新增帳目後將自動計算轉帳建議。</div>`;
-        } else if (transfers.length === 0) {
-          transferBox.innerHTML = `<div class="bg-emerald-50 text-emerald-700 text-xs font-semibold px-3 py-2.5 rounded-xl">🎉 目前大家收支完全平衡，無需互相轉帳！</div>`;
-        } else {
-          transferBox.innerHTML = transfers
-            .map(
-              (t) => `
-              <div class="flex items-center justify-between bg-amber-50/80 border border-amber-200/80 rounded-xl px-3.5 py-2.5">
-                <div class="text-sm font-bold text-slate-800">
-                  <span>${escapeHtml(t.from)}</span>
-                  <span class="text-amber-600 mx-1.5">→</span>
-                  <span>${escapeHtml(t.to)}</span>
-                </div>
-                <div class="text-sm font-extrabold text-amber-800">NT$ ${formatNum(t.amount)}</div>
-              </div>`
-            )
-            .join('');
+      function renderList() {
+        const c = $('expenseListContainer'), h = $('listActionHeader');
+        if (!state.expenses.length) {
+          h.classList.add('hidden');
+          c.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2"><div class="text-3xl">🧾</div><div class="text-sm font-semibold text-slate-700">目前還沒有任何記帳紀錄</div><p class="text-xs text-slate-400">切回「新增記帳」分頁記下第一筆花費吧！</p></div>';
+          return;
         }
+        h.classList.remove('hidden');
+        $('listTotalTwd').textContent = `NT$ ${fmt(state.expenses.reduce((s, i) => s + i.twdAmount, 0))}`;
+        c.innerHTML = state.expenses.slice().reverse().map((i) => `
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-slate-800 text-sm break-words">${esc(i.title)}</div>
+              <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                <span class="bg-teal-50 text-teal-700 font-semibold px-2 py-0.5 rounded-md">${esc(i.payer)} 先付</span>
+                <span class="text-slate-500">分攤：${i.splits.map(esc).join('、')}</span>
+              </div>
+            </div>
+            <div class="text-right shrink-0 flex items-start gap-2">
+              <div>
+                <div class="font-bold text-slate-800 text-sm">NT$ ${fmt(i.twdAmount)}</div>
+                ${i.currency !== 'TWD' ? `<div class="text-xs text-slate-400">${esc(i.currency)} ${fmt(i.originalAmount)} × ${i.rate}</div>` : ''}
+              </div>
+              <button type="button" data-del="${i.id}" class="del-btn text-slate-300 hover:text-rose-500 p-1 text-sm">✕</button>
+            </div>
+          </div>`).join('');
+      }
 
-        // 2. 旅程總花費
-        $('settleTotalTwd').textContent = `NT$ ${formatNum(totalTwd)}`;
-        const avg = state.members.length > 0 ? totalTwd / state.members.length : 0;
-        const foreignParts = Object.entries(foreignTotals).map(([code, amt]) => `${code} ${formatNum(amt)}`);
-        $('settleSubStats').innerHTML = `
-          <span>每人平均參考：NT$ ${formatNum(avg)}</span>
-          ${foreignParts.length ? `<span>外幣累積：${foreignParts.join(' / ')}</span>` : ''}
-        `;
-
-        // 3. 個人收支淨額
-        $('memberBalanceContainer').innerHTML = balances
-          .map((b) => {
-            const isPos = b.net >= 0.5;
-            const isNeg = b.net <= -0.5;
-            const netLabel = isPos
-              ? `<span class="text-emerald-600 font-bold">應收回 NT$ ${formatNum(Math.round(b.net))}</span>`
-              : isNeg
-              ? `<span class="text-rose-600 font-bold">應付出 NT$ ${formatNum(Math.round(-b.net))}</span>`
-              : `<span class="text-slate-400 font-medium">已結清</span>`;
-            return `
-              <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-none">
-                <div>
-                  <div class="font-bold text-slate-800 text-sm">${escapeHtml(b.name)}</div>
-                  <div class="text-slate-400 mt-0.5">先付 ${formatNum(Math.round(b.paid))} / 應攤 ${formatNum(Math.round(b.owed))}</div>
-                </div>
-                <div class="text-right text-sm">${netLabel}</div>
-              </div>`;
-          })
-          .join('');
-
-        // 4. 分享文字預覽
-        const lines = [];
-        lines.push(`【${state.tripTitle}】分帳結算明細`);
-        lines.push(`總花費：NT$ ${formatNum(Math.round(totalTwd))}`);
-        lines.push('----------------');
-        lines.push('💸 轉帳結算方式：');
-        if (transfers.length === 0) {
-          lines.push('大家已平衡，無需轉帳！');
-        } else {
-          transfers.forEach((t) => {
-            lines.push(`• ${t.from} 轉帳 NT$ ${formatNum(t.amount)} 給 ${t.to}`);
-          });
-        }
-        lines.push('----------------');
-        lines.push('📊 個人收支統計：');
-        balances.forEach((b) => {
-          const sign = b.net >= 0 ? '+' : '';
-          lines.push(`• ${b.name}：先付 ${formatNum(Math.round(b.paid))} / 應攤 ${formatNum(Math.round(b.owed))}（淨額 ${sign}${formatNum(Math.round(b.net))}）`);
+      function renderSettle() {
+        const paid = {}, owed = {}, fTot = {};
+        state.members.forEach((m) => { paid[m] = 0; owed[m] = 0; });
+        let totTwd = 0;
+        state.expenses.forEach((it) => {
+          totTwd += it.twdAmount;
+          if (it.currency !== 'TWD') fTot[it.currency] = (fTot[it.currency] || 0) + it.originalAmount;
+          if (paid[it.payer] !== undefined) paid[it.payer] += it.twdAmount;
+          const vs = it.splits.filter((m) => owed[m] !== undefined);
+          if (vs.length) vs.forEach((m) => { owed[m] += it.twdAmount / vs.length; });
         });
 
+        const bals = state.members.map((m) => ({ name: m, paid: paid[m], owed: owed[m], net: paid[m] - owed[m] }));
+        const debt = bals.filter((b) => b.net < -0.5).map((b) => ({ name: b.name, amt: -b.net })).sort((a, b) => b.amt - a.amt);
+        const cred = bals.filter((b) => b.net > 0.5).map((b) => ({ name: b.name, amt: b.net })).sort((a, b) => b.amt - a.amt);
+        const trans = [];
+        let i = 0, j = 0;
+        while (i < debt.length && j < cred.length) {
+          const a = Math.min(debt[i].amt, cred[j].amt);
+          if (a >= 1) trans.push({ from: debt[i].name, to: cred[j].name, amt: Math.round(a) });
+          debt[i].amt -= a; cred[j].amt -= a;
+          if (debt[i].amt < 0.5) i++; if (cred[j].amt < 0.5) j++;
+        }
+
+        const tb = $('transferPlanContainer');
+        if (!state.expenses.length) tb.innerHTML = '<div class="text-xs text-slate-400 py-2">尚無消費紀錄，新增帳目後將自動計算轉帳建議。</div>';
+        else if (!trans.length) tb.innerHTML = '<div class="bg-emerald-50 text-emerald-700 text-xs font-semibold px-3 py-2.5 rounded-xl">🎉 目前大家收支完全平衡，無需互相轉帳！</div>';
+        else tb.innerHTML = trans.map((t) => `<div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5"><div class="text-sm font-bold text-slate-800">${esc(t.from)} <span class="text-amber-600 mx-1">→</span> ${esc(t.to)}</div><div class="text-sm font-extrabold text-amber-800">NT$ ${fmt(t.amt)}</div></div>`).join('');
+
+        $('settleTotalTwd').textContent = `NT$ ${fmt(totTwd)}`;
+        const fp = Object.entries(fTot).map(([k, v]) => `${k} ${fmt(v)}`);
+        $('settleSubStats').innerHTML = `<span>每人平均參考：NT$ ${fmt(state.members.length ? totTwd / state.members.length : 0)}</span>${fp.length ? `<span>外幣累積：${fp.join(' / ')}</span>` : ''}`;
+
+        $('memberBalanceContainer').innerHTML = bals.map((b) => {
+          const lbl = b.net >= 0.5 ? `<span class="text-emerald-600 font-bold">應收回 NT$ ${fmt(Math.round(b.net))}</span>` : b.net <= -0.5 ? `<span class="text-rose-600 font-bold">應付出 NT$ ${fmt(Math.round(-b.net))}</span>` : '<span class="text-slate-400">已結清</span>';
+          return `<div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-none"><div><div class="font-bold text-slate-800 text-sm">${esc(b.name)}</div><div class="text-slate-400">先付 ${fmt(Math.round(b.paid))} / 應攤 ${fmt(Math.round(b.owed))}</div></div><div class="text-sm">${lbl}</div></div>`;
+        }).join('');
+
+        const lines = [`【${state.tripTitle}】分帳結算明細`, `總花費：NT$ ${fmt(Math.round(totTwd))}`, '----------------', '💸 轉帳結算方式：'];
+        if (!trans.length) lines.push('大家已平衡，無需轉帳！');
+        else trans.forEach((t) => lines.push(`• ${t.from} 轉帳 NT$ ${fmt(t.amt)} 給 ${t.to}`));
+        lines.push('----------------', '📊 個人收支統計：');
+        bals.forEach((b) => lines.push(`• ${b.name}：先付 ${fmt(Math.round(b.paid))} / 應攤 ${fmt(Math.round(b.owed))}（淨額 ${b.net >= 0 ? '+' : ''}${fmt(Math.round(b.net))}）`));
         $('sharePreviewBox').textContent = lines.join('\n');
       }
 
-      function buildExpenseListText() {
-        const totalTwd = state.expenses.reduce((sum, item) => sum + item.twdAmount, 0);
-        const lines = [`【${state.tripTitle}】消費明細清單（共 ${state.expenses.length} 筆）`, '----------------'];
-        state.expenses.forEach((item, idx) => {
-          const priceStr =
-            item.currency !== 'TWD'
-              ? `${item.currency} ${formatNum(item.originalAmount)}（≈ NT$ ${formatNum(item.twdAmount)}）`
-              : `NT$ ${formatNum(item.twdAmount)}`;
-          lines.push(`${idx + 1}. ${item.title}｜${priceStr}`);
-          lines.push(`   付款：${item.payer}｜分攤：${item.splits.join('、')}`);
-        });
-        lines.push('----------------');
-        lines.push(`總花費：NT$ ${formatNum(Math.round(totalTwd))}`);
-        return lines.join('\n');
+      function copyStr(txt, cb) {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(cb).catch(() => fbCopy(txt, cb));
+        else fbCopy(txt, cb);
       }
-
-      function copyText(text, onSuccess) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
-        } else {
-          fallbackCopy(text, onSuccess);
-        }
-      }
-
-      function fallbackCopy(text, onSuccess) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          if (onSuccess) onSuccess();
-        } catch (e) {
-          showToast('⚠️ 複製失敗，請長按文字手動複製');
-        }
+      function fbCopy(txt, cb) {
+        const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); if (cb) cb(); } catch (e) { showToast('⚠️ 請長按文字手動複製'); }
         document.body.removeChild(ta);
       }
 
-      function switchTab(tabName) {
-        document.querySelectorAll('.tab-btn').forEach((btn) => {
-          const active = btn.dataset.tab === tabName;
-          btn.className = active
-            ? 'tab-btn py-2.5 text-sm font-semibold border-b-2 border-teal-600 text-teal-700 transition flex items-center justify-center gap-1 cursor-pointer'
-            : 'tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition flex items-center justify-center gap-1 cursor-pointer';
+      function switchTab(t) {
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          const act = b.dataset.tab === t;
+          b.className = act ? 'tab-btn py-2.5 text-sm font-semibold border-b-2 border-teal-600 text-teal-700 flex items-center justify-center gap-1' : 'tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 flex items-center justify-center gap-1';
         });
-        document.querySelectorAll('.tab-panel').forEach((panel) => {
-          panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
-        });
-        if (tabName === 'list') renderExpenseList();
-        if (tabName === 'settle') renderSettlement();
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${t}`));
+        if (t === 'list') renderList();
+        if (t === 'settle') renderSettle();
       }
 
-      function openSettingsModal(focusMembers) {
+      function openSettings(focusMem) {
         $('membersInput').value = state.members.join(', ');
         $('foreignCodeInput').value = state.foreignCode;
         $('exchangeRateInput').value = state.exchangeRate;
-        tempSettingsMode = state.mode;
-        updateSettingsModeUI();
-
-        // 重設資料管理按鈕的雙重確認狀態
-        resetTwoStepButtons();
-
-        const modal = $('settingsModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        if (focusMembers) {
-          setTimeout(() => $('membersInput').focus(), 80);
-        }
+        $('rateStatusText').textContent = '點擊上方按鈕可帶入當天國際參考匯率（仍可手動微調）。';
+        tempMode = state.mode;
+        confirmStep = { clear: false, reset: false };
+        $('clearExpensesBtn').textContent = '🧹 清空所有帳目明細（保留旅伴名單）';
+        $('resetAllBtn').textContent = '🔄 完全重置所有資料（恢復最初網頁預設）';
+        updateModeUI();
+        $('settingsModal').classList.replace('hidden', 'flex');
+        if (focusMem) setTimeout(() => $('membersInput').focus(), 80);
       }
-
-      function closeSettingsModal() {
-        const modal = $('settingsModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        resetTwoStepButtons();
-      }
-
-      function resetTwoStepButtons() {
-        const clearBtn = $('clearExpensesBtn');
-        const resetBtn = $('resetAllBtn');
-        if (clearBtn) {
-          clearBtn.dataset.armed = '0';
-          clearBtn.textContent = '🧹 清空所有帳目明細（保留旅伴名單與匯率）';
-          clearBtn.className = 'w-full text-left px-3 py-2.5 rounded-xl border border-rose-200 bg-rose-50/60 hover:bg-rose-100/70 text-rose-700 text-xs font-semibold transition cursor-pointer';
-        }
-        if (resetBtn) {
-          resetBtn.dataset.armed = '0';
-          resetBtn.textContent = '🔄 完全重置所有資料（恢復最初網頁預設）';
-          resetBtn.className = 'w-full text-left px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-medium transition cursor-pointer';
-        }
-      }
-
-      function updateSettingsModeUI() {
-        document.querySelectorAll('.travel-mode-btn').forEach((btn) => {
-          const active = btn.dataset.mode === tempSettingsMode;
-          btn.className = active
-            ? 'travel-mode-btn py-2 px-3 rounded-xl border border-teal-600 bg-teal-50 text-teal-700 text-xs font-bold transition cursor-pointer'
-            : 'travel-mode-btn py-2 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-medium transition cursor-pointer';
+      function closeSettings() { $('settingsModal').classList.replace('flex', 'hidden'); }
+      function updateModeUI() {
+        document.querySelectorAll('.travel-mode-btn').forEach((b) => {
+          b.className = b.dataset.mode === tempMode ? 'travel-mode-btn py-2 px-3 rounded-xl border border-teal-600 bg-teal-50 text-teal-700 text-xs font-bold' : 'travel-mode-btn py-2 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-medium';
         });
-        $('foreignSettingsBox').classList.toggle('hidden', tempSettingsMode !== 'foreign');
+        $('foreignSettingsBox').classList.toggle('hidden', tempMode !== 'foreign');
       }
 
-      function generateAppIcon() {
+      // 一鍵抓取最新參考匯率（open.er-api.com）
+      $('fetchRateBtn').onclick = async () => {
+        const code = ($('foreignCodeInput').value.trim() || 'JPY').toUpperCase();
+        $('foreignCodeInput').value = code;
+        const btn = $('fetchRateBtn');
+        const status = $('rateStatusText');
+        btn.disabled = true;
+        btn.textContent = '⏳ 正在抓取匯率...';
         try {
-          const canvas = document.createElement('canvas');
-          canvas.width = 512;
-          canvas.height = 512;
-          const ctx = canvas.getContext('2d');
-          if (!ctx) return;
-
-          const grad = ctx.createLinearGradient(0, 0, 512, 512);
-          grad.addColorStop(0, '#14b8a6');
-          grad.addColorStop(1, '#0f766e');
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, 512, 512);
-
-          ctx.fillStyle = 'rgba(255,255,255,0.12)';
-          ctx.beginPath();
-          ctx.arc(90, 90, 70, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 22;
-          ctx.lineCap = 'round';
-          ctx.strokeRect(196, 92, 120, 56);
-
-          ctx.fillStyle = '#fb7185';
-          ctx.beginPath();
-          ctx.roundRect(112, 136, 288, 250, 44);
-          ctx.fill();
-
-          ctx.fillStyle = 'rgba(255,255,255,0.22)';
-          ctx.fillRect(164, 136, 24, 250);
-          ctx.fillRect(324, 136, 24, 250);
-
-          ctx.fillStyle = '#1e293b';
-          ctx.beginPath();
-          ctx.arc(216, 252, 13, 0, Math.PI * 2);
-          ctx.arc(296, 252, 13, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.strokeStyle = '#1e293b';
-          ctx.lineWidth = 10;
-          ctx.beginPath();
-          ctx.arc(256, 266, 24, 0.15 * Math.PI, 0.85 * Math.PI);
-          ctx.stroke();
-
-          ctx.fillStyle = '#facc15';
-          ctx.beginPath();
-          ctx.arc(374, 358, 72, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 10;
-          ctx.stroke();
-
-          ctx.fillStyle = '#92400e';
-          ctx.font = 'bold 74px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('$', 374, 362);
-
-          const dataUrl = canvas.toDataURL('image/png');
-          if ($('appleTouchIcon')) $('appleTouchIcon').href = dataUrl;
-          if ($('faviconIcon')) $('faviconIcon').href = dataUrl;
-          if ($('previewAppIcon')) $('previewAppIcon').src = dataUrl;
-        } catch (e) {}
-      }
-
-      function bindEvents() {
-        // 標題原地編輯
-        $('tripTitleWrapper').addEventListener('click', () => {
-          $('tripTitleWrapper').classList.add('hidden');
-          const input = $('tripTitleInput');
-          input.value = state.tripTitle;
-          input.classList.remove('hidden');
-          input.focus();
-          input.select();
-        });
-
-        function finishTitleEdit() {
-          const input = $('tripTitleInput');
-          if (input.classList.contains('hidden')) return;
-          const val = input.value.trim();
-          if (val) state.tripTitle = val;
-          input.classList.add('hidden');
-          $('tripTitleWrapper').classList.remove('hidden');
-          saveState();
-          renderHeader();
-          renderSettlement();
+          const res = await fetch(`https://open.er-api.com/v6/latest/${encodeURIComponent(code)}`);
+          if (!res.ok) throw new Error('Network error');
+          const data = await res.json();
+          const twdRate = data && data.rates && Number(data.rates.TWD);
+          if (!twdRate || twdRate <= 0 || !isFinite(twdRate)) throw new Error('Invalid rate');
+          const rounded = Number(twdRate.toFixed(4));
+          $('exchangeRateInput').value = rounded;
+          status.textContent = `✅ 已更新：1 ${code} ≈ ${rounded} TWD（可依實際換匯微調）`;
+          showToast(`✅ 已帶入 ${code} 最新參考匯率：${rounded}`);
+        } catch (err) {
+          status.textContent = '⚠️ 暫時無法取得匯率，已保留原數值，請手動輸入。';
+          showToast('⚠️ 抓不到匯率，已保留原數值，請手動輸入');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '🔄 一鍵抓取最新參考匯率';
         }
+      };
 
-        $('tripTitleInput').addEventListener('blur', finishTitleEdit);
-        $('tripTitleInput').addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            finishTitleEdit();
-          }
+      // 綁定事件
+      $('tripTitleWrapper').onclick = () => {
+        $('tripTitleWrapper').classList.add('hidden');
+        const inp = $('tripTitleInput'); inp.value = state.tripTitle; inp.classList.remove('hidden'); inp.focus();
+      };
+      const endTitle = () => {
+        const inp = $('tripTitleInput'); if (inp.classList.contains('hidden')) return;
+        if (inp.value.trim()) state.tripTitle = inp.value.trim();
+        inp.classList.add('hidden'); $('tripTitleWrapper').classList.remove('hidden');
+        saveState(); renderHeader(); renderSettle();
+      };
+      $('tripTitleInput').onblur = endTitle;
+      $('tripTitleInput').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); endTitle(); } };
+
+      $('dismissBannerBtn').onclick = () => { state.bannerDismissed = true; saveState(); renderHeader(); };
+      document.querySelectorAll('.tab-btn').forEach((b) => { b.onclick = () => switchTab(b.dataset.tab); });
+      document.querySelectorAll('.curr-mode-btn').forEach((b) => { b.onclick = () => { entryCurrency = b.dataset.currency; renderAddForm(); }; });
+      $('itemAmount').oninput = updatePreview;
+      $('selectAllSplitBtn').onclick = () => { selectedSplits = new Set(state.members); renderAddForm(); };
+
+      $('expenseForm').onsubmit = (e) => {
+        e.preventDefault();
+        const title = $('itemTitle').value.trim(), val = parseFloat($('itemAmount').value);
+        if (!title || !val || val <= 0) return showToast('⚠️ 請輸入項目名稱與正確金額');
+        const isF = state.mode === 'foreign' && entryCurrency === 'foreign';
+        state.expenses.push({ id: Date.now().toString(), title, originalAmount: val, currency: isF ? state.foreignCode : 'TWD', rate: isF ? state.exchangeRate : 1, twdAmount: isF ? val * state.exchangeRate : val, payer: selectedPayer, splits: [...selectedSplits] });
+        saveState(); $('itemTitle').value = ''; $('itemAmount').value = ''; updatePreview(); renderHeader();
+        showToast('✅ 已加入帳目！可至「帳目明細」分頁查看');
+      };
+
+      $('expenseListContainer').onclick = (e) => {
+        const b = e.target.closest('.del-btn'); if (!b) return;
+        state.expenses = state.expenses.filter((x) => x.id !== b.dataset.del);
+        saveState(); renderHeader(); renderList(); showToast('🗑️ 已刪除該筆帳目');
+      };
+
+      $('copyExpenseListBtn').onclick = () => {
+        const tot = state.expenses.reduce((s, i) => s + i.twdAmount, 0);
+        const lines = [`【${state.tripTitle}】消費明細清單（共 ${state.expenses.length} 筆）`, '----------------'];
+        state.expenses.forEach((it, idx) => {
+          const p = it.currency !== 'TWD' ? `${it.currency} ${fmt(it.originalAmount)}（≈ NT$ ${fmt(it.twdAmount)}）` : `NT$ ${fmt(it.twdAmount)}`;
+          lines.push(`${idx + 1}. ${it.title}｜${p}`, `   付款：${it.payer}｜分攤：${it.splits.join('、')}`);
         });
+        lines.push('----------------', `總花費：NT$ ${fmt(Math.round(tot))}`);
+        copyStr(lines.join('\n'), () => showToast('📋 已複製消費明細清單！'));
+      };
 
-        // 關閉新手導引條
-        $('dismissBannerBtn').addEventListener('click', () => {
-          state.bannerDismissed = true;
-          saveState();
-          renderHeader();
+      $('copySettlementBtn').onclick = () => {
+        copyStr($('sharePreviewBox').textContent, () => {
+          $('copySettlementBtnText').textContent = '✅ 已複製結算文字！';
+          showToast('📋 已複製結算文字，可直接貼上分享！');
+          setTimeout(() => { $('copySettlementBtnText').textContent = '複製上方結算文字'; }, 2200);
         });
+      };
 
-        // 分頁切換
-        document.querySelectorAll('.tab-btn').forEach((btn) => {
-          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-        });
+      $('openSettingsBtn').onclick = () => openSettings(false);
+      $('quickMemberHintBtn').onclick = () => openSettings(true);
+      $('closeSettingsBtn').onclick = closeSettings;
+      $('settingsModal').onclick = (e) => { if (e.target === $('settingsModal')) closeSettings(); };
+      document.querySelectorAll('.travel-mode-btn').forEach((b) => { b.onclick = () => { tempMode = b.dataset.mode; updateModeUI(); }; });
+      document.querySelectorAll('.preset-curr-btn').forEach((b) => { b.onclick = () => { $('foreignCodeInput').value = b.dataset.code; $('exchangeRateInput').value = b.dataset.rate; }; });
 
-        // 單筆幣別切換
-        document.querySelectorAll('.curr-mode-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            entryCurrency = btn.dataset.currency;
-            renderAddForm();
-          });
-        });
+      $('saveSettingsBtn').onclick = () => {
+        const mems = [...new Set($('membersInput').value.split(/[,，、\n]+/).map((s) => s.trim()).filter(Boolean))];
+        if (mems.length < 2) return showToast('⚠️ 至少需要 2 位旅伴才能分帳喔！');
+        let trunc = false;
+        if (mems.length > MAX_MEMBERS) { mems.length = MAX_MEMBERS; trunc = true; }
+        if (tempMode === 'foreign') {
+          const r = parseFloat($('exchangeRateInput').value);
+          if (!r || r <= 0) return showToast('⚠️ 請輸入正確的外幣匯率');
+          state.foreignCode = $('foreignCodeInput').value.trim().toUpperCase() || 'JPY';
+          state.exchangeRate = r;
+        }
+        state.members = mems; state.mode = tempMode;
+        entryCurrency = state.mode === 'foreign' ? 'foreign' : 'TWD';
+        selectedPayer = state.members[0]; selectedSplits = new Set(state.members);
+        saveState(); renderHeader(); renderAddForm(); renderList(); renderSettle(); closeSettings();
+        showToast(trunc ? `⚠️ 旅伴最多 ${MAX_MEMBERS} 人，已自動保留前 ${MAX_MEMBERS} 位` : '✅ 設定已儲存！');
+      };
 
-        // 金額輸入即時預覽
-        $('itemAmount').addEventListener('input', updateAmountPreview);
+      $('clearExpensesBtn').onclick = () => {
+        if (!confirmStep.clear) {
+          confirmStep.clear = true;
+          $('clearExpensesBtn').textContent = '⚠️ 確定要清空所有帳目嗎？再按一次確認';
+          setTimeout(() => { confirmStep.clear = false; $('clearExpensesBtn').textContent = '🧹 清空所有帳目明細（保留旅伴名單）'; }, 3500);
+          return;
+        }
+        state.expenses = []; saveState(); renderHeader(); renderList(); renderSettle(); closeSettings();
+        showToast('🧹 已清空所有帳目明細');
+      };
 
-        // 全選分攤人
-        $('selectAllSplitBtn').addEventListener('click', () => {
-          selectedSplits = new Set(state.members);
-          renderAddForm();
-        });
+      $('resetAllBtn').onclick = () => {
+        if (!confirmStep.reset) {
+          confirmStep.reset = true;
+          $('resetAllBtn').textContent = '⚠️ 確定要完全重置嗎？再按一次確認';
+          setTimeout(() => { confirmStep.reset = false; $('resetAllBtn').textContent = '🔄 完全重置所有資料（恢復最初網頁預設）'; }, 3500);
+          return;
+        }
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        memStore = null; state = JSON.parse(JSON.stringify(defaultState));
+        selectedPayer = state.members[0]; selectedSplits = new Set(state.members); entryCurrency = 'TWD';
+        saveState(); renderHeader(); renderAddForm(); renderList(); renderSettle(); closeSettings();
+        showToast('🔄 已完全重置所有資料');
+      };
 
-        // 新增這筆帳
-        $('expenseForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const title = $('itemTitle').value.trim();
-          const rawVal = parseFloat($('itemAmount').value);
-          if (!title || !rawVal || rawVal <= 0) {
-            showToast('⚠️ 請輸入項目名稱與正確金額');
-            return;
-          }
-
-          const isForeign = state.mode === 'foreign' && entryCurrency === 'foreign';
-          const twdAmount = isForeign ? rawVal * state.exchangeRate : rawVal;
-
-          state.expenses.push({
-            id: Date.now().toString() + Math.random().toString(36).slice(2, 5),
-            title,
-            originalAmount: rawVal,
-            currency: isForeign ? state.foreignCode : 'TWD',
-            rate: isForeign ? state.exchangeRate : 1,
-            twdAmount,
-            payer: selectedPayer,
-            splits: Array.from(selectedSplits)
-          });
-
-          saveState();
-          $('itemTitle').value = '';
-          $('itemAmount').value = '';
-          updateAmountPreview();
-          renderHeader();
-          showToast('✅ 已加入帳目！可至「帳目明細」分頁查看');
-        });
-
-        // 刪除單筆帳目
-        $('expenseListContainer').addEventListener('click', (e) => {
-          const btn = e.target.closest('.del-expense-btn');
-          if (!btn) return;
-          const id = btn.dataset.delId;
-          state.expenses = state.expenses.filter((item) => item.id !== id);
-          saveState();
-          renderHeader();
-          renderExpenseList();
-          showToast('🗑️ 已刪除該筆帳目');
-        });
-
-        // 複製消費明細清單
-        $('copyExpenseListBtn').addEventListener('click', () => {
-          copyText(buildExpenseListText(), () => {
-            showToast('📋 已複製消費明細清單！');
-          });
-        });
-
-        // 複製結算文字
-        $('copySettlementBtn').addEventListener('click', () => {
-          const text = $('sharePreviewBox').textContent;
-          copyText(text, () => {
-            $('copySettlementBtnText').textContent = '✅ 已複製結算文字！';
-            showToast('📋 已複製結算文字，可直接貼上分享！');
-            setTimeout(() => {
-              $('copySettlementBtnText').textContent = '複製上方結算文字';
-            }, 2200);
-          });
-        });
-
-        // 開啟 / 關閉設定彈窗
-        $('openSettingsBtn').addEventListener('click', () => openSettingsModal(false));
-        $('quickMemberHintBtn').addEventListener('click', () => openSettingsModal(true));
-        $('closeSettingsBtn').addEventListener('click', closeSettingsModal);
-        $('settingsModal').addEventListener('click', (e) => {
-          if (e.target === $('settingsModal')) closeSettingsModal();
-        });
-        document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') closeSettingsModal();
-        });
-
-        // 設定內幣別模式切換
-        document.querySelectorAll('.travel-mode-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            tempSettingsMode = btn.dataset.mode;
-            updateSettingsModeUI();
-          });
-        });
-
-        // 預設外幣快選
-        document.querySelectorAll('.preset-curr-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            $('foreignCodeInput').value = btn.dataset.code;
-            $('exchangeRateInput').value = btn.dataset.rate;
-          });
-        });
-
-        // 儲存設定
-        $('saveSettingsBtn').addEventListener('click', () => {
-          const rawMembers = $('membersInput')
-            .value.split(/[,，、\n]+/)
-            .map((s) => s.trim())
-            .filter(Boolean);
-          const uniqueMembers = Array.from(new Set(rawMembers));
-
-          if (uniqueMembers.length < 2) {
-            showToast('⚠️ 至少需要 2 位旅伴才能分帳喔！');
-            return;
-          }
-
-          let truncated = false;
-          if (uniqueMembers.length > MAX_MEMBERS) {
-            uniqueMembers.length = MAX_MEMBERS;
-            truncated = true;
-          }
-
-          if (tempSettingsMode === 'foreign') {
-            const code = $('foreignCodeInput').value.trim().toUpperCase() || 'JPY';
-            const rate = parseFloat($('exchangeRateInput').value);
-            if (!rate || rate <= 0) {
-              showToast('⚠️ 請輸入正確的外幣匯率');
-              return;
-            }
-            state.foreignCode = code;
-            state.exchangeRate = rate;
-          }
-
-          state.members = uniqueMembers;
-          state.mode = tempSettingsMode;
-          entryCurrency = state.mode === 'foreign' ? 'foreign' : 'TWD';
-          selectedPayer = state.members[0];
-          selectedSplits = new Set(state.members);
-
-          saveState();
-          renderHeader();
-          renderAddForm();
-          renderExpenseList();
-          renderSettlement();
-          closeSettingsModal();
-
-          if (truncated) {
-            showToast(`⚠️ 旅伴最多 ${MAX_MEMBERS} 人，已自動保留前 ${MAX_MEMBERS} 位成員`);
-          } else {
-            showToast('✅ 設定已儲存！');
-          }
-        });
-
-        // 清空帳目明細（按兩下確認，相容所有內建瀏覽器）
-        $('clearExpensesBtn').addEventListener('click', function () {
-          if (this.dataset.armed !== '1') {
-            this.dataset.armed = '1';
-            this.textContent = '⚠️ 確定要清空帳目嗎？再點一次確認';
-            this.className = 'w-full text-left px-3 py-2.5 rounded-xl border border-rose-500 bg-rose-600 text-white text-xs font-bold transition cursor-pointer';
-            clearTimeout(this._armTimer);
-            this._armTimer = setTimeout(() => resetTwoStepButtons(), 3500);
-            return;
-          }
-          state.expenses = [];
-          saveState();
-          renderHeader();
-          renderExpenseList();
-          renderSettlement();
-          closeSettingsModal();
-          showToast('🧹 已清空所有帳目明細');
-        });
-
-        // 完全重置所有資料（按兩下確認，相容所有內建瀏覽器）
-        $('resetAllBtn').addEventListener('click', function () {
-          if (this.dataset.armed !== '1') {
-            this.dataset.armed = '1';
-            this.textContent = '⚠️ 確定要完全重置嗎？再點一次確認';
-            this.className = 'w-full text-left px-3 py-2.5 rounded-xl border border-rose-500 bg-rose-600 text-white text-xs font-bold transition cursor-pointer';
-            clearTimeout(this._armTimer);
-            this._armTimer = setTimeout(() => resetTwoStepButtons(), 3500);
-            return;
-          }
-          try {
-            window.localStorage.removeItem(STORAGE_KEY);
-          } catch (e) {}
-          memoryFallback = null;
-          state = JSON.parse(JSON.stringify(defaultState));
-          selectedPayer = state.members[0];
-          selectedSplits = new Set(state.members);
-          entryCurrency = 'TWD';
-          saveState();
-          renderHeader();
-          renderAddForm();
-          renderExpenseList();
-          renderSettlement();
-          closeSettingsModal();
-          showToast('🔄 已完全重置所有資料');
-        });
-      }
-
-      // 優先渲染核心介面與綁定按鈕事件
-      bindEvents();
       renderHeader();
       renderAddForm();
-      renderExpenseList();
-      renderSettlement();
-      generateAppIcon();
+      renderList();
+      renderSettle();
+      drawIcon();
     })();
   </script>
 </body>
